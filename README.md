@@ -1,4 +1,4 @@
-# Gregario Karoo · v1.12
+# Gregario Karoo · v1.13
 
 Extensión para Hammerhead Karoo con doce pantallas de datos a página completa, dos campos pequeños para la página del mapa y avisos de comer, beber y lluvia durante la salida.
 
@@ -34,6 +34,7 @@ Extensión para Hammerhead Karoo con doce pantallas de datos a página completa,
 | Tiempo | Previsión del tiempo, viento en el mapa y aviso de lluvia (> 60 % en la próxima hora) | Sí, sí, sí |
 | Bici | Tipo (carretera o MTB) y peso de bici y bolsas, para la pantalla 8 | Carretera, 10 kg |
 | Stamina | W' (reserva por encima del FTP), por ejemplo el de intervals.icu | 20 kJ |
+| MTB | Barra lateral en la MTB: si llegan datos de Flight Attendant, la franja del radar muestra suspensión (H/A: O, P, L), modo, zona de esfuerzo y baterías | Sí |
 | MTB | Flight Attendant: valores en bruto (para comprobar posiciones y modos) | No |
 | MTB | Baterías: ver todos los sensores (sin juntar duplicados, con el tipo de conexión) | No |
 | Pulso | Minutos antes de mostrar la deriva | 20 min |

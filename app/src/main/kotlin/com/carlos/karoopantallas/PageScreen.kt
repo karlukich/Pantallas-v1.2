@@ -5,6 +5,10 @@ import android.widget.RemoteViews
 import com.carlos.karoopantallas.data.RideTracker
 import com.carlos.karoopantallas.data.Snapshot
 import com.carlos.karoopantallas.data.Stamina
+import com.carlos.karoopantallas.data.Suspension
+import com.carlos.karoopantallas.render.BateriasLayout
+import com.carlos.karoopantallas.render.MtbLayout
+import com.carlos.karoopantallas.render.MtbSidebar
 import com.carlos.karoopantallas.data.RouteForecast
 import com.carlos.karoopantallas.data.Theme
 import com.carlos.karoopantallas.data.Weather
@@ -103,6 +107,13 @@ class PageScreen(
                         val palette = palette(context)
                         val bmp = if (layout.compact) painter.beginPx(w, h, palette.bg) else painter.begin(w, h, palette.bg)
                         layout.draw(painter, snap, palette)
+                        // En la MTB (hay datos de Flight Attendant) no llevas radar: la franja derecha se usa
+                        // para la barra lateral con la suspensión y las baterías
+                        if (!layout.compact && Suspension.active()) {
+                            val showFa = layout !== MtbLayout
+                            val showBat = layout !== BateriasLayout
+                            if (showFa || showBat) MtbSidebar.draw(painter, palette, Suspension.current(), showFa, showBat)
+                        }
                         val views = RemoteViews(context.packageName, R.layout.pantalla)
                         views.setImageViewBitmap(R.id.imagen, bmp)
                         emitter.updateView(views)

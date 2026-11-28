@@ -111,6 +111,11 @@ object Settings {
         "Muestra en la pantalla 11 los números que manda el Karoo (posición, modo, zona, bias, batería) para comprobar que OPEN / PEDAL / LOCK y AUTO / MANUAL salen bien.",
     )
 
+    val mtbSidebar = BoolSetting(
+        "mtb_lateral", "MTB: barra lateral", true,
+        "Cuando el Karoo recibe datos de Flight Attendant (vas en la MTB, sin radar), la franja de la derecha que se deja para el radar muestra la posición de la suspensión, el modo y las baterías.",
+    )
+
     val batAll = BoolSetting(
         "bat_todos", "Baterías: ver todos los sensores", false,
         "Muestra en la pantalla 12 todos los sensores guardados en el Karoo, sin juntar duplicados, con el tipo de conexión. Sirve para revisar la lista.",
@@ -127,7 +132,7 @@ object Settings {
         "TIEMPO" to listOf(weatherOn, windMap, rainAlert),
         "BICI" to listOf(bikeType, bikeKg),
         "STAMINA" to listOf(wPrime),
-        "MTB" to listOf(faRaw, batAll),
+        "MTB" to listOf(mtbSidebar, faRaw, batAll),
         "PULSO" to listOf(driftMinutes),
     )
 }
