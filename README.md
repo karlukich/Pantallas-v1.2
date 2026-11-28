@@ -1,6 +1,6 @@
-# Gregario Karoo · v1.13
+# Gregario Karoo · v1.14
 
-Extensión para Hammerhead Karoo con doce pantallas de datos a página completa, dos campos pequeños para la página del mapa y avisos de comer, beber y lluvia durante la salida.
+Extensión para Hammerhead Karoo con trece pantallas de datos a página completa, dos campos pequeños para la página del mapa y avisos de comer, beber y lluvia durante la salida.
 
 | Campo en el Karoo | Qué muestra |
 |---|---|
@@ -15,6 +15,7 @@ Extensión para Hammerhead Karoo con doce pantallas de datos a página completa,
 | **10 · Resumen** | Resumen de la salida: tiempo en movimiento, distancia, desnivel, media, NP, IF, TSS, kJ, pulso medio, deriva, stamina potencial, hidratos de los avisos de comer, tiempo en zonas de potencia y de pulso, km a destino y llegada |
 | **11 · MTB Flight Attendant** | Horquilla y amortiguador con OPEN / PEDAL / LOCK, modo (auto, manual, override), bias, LSC, zona de esfuerzo, cambios de posición y batería; potencia, pulso, velocidad, pendiente, distancia, desnivel y presión de ruedas AXS (o el piñón si no hay sensores de presión) |
 | **12 · Baterías** | Batería del Karoo y de cada sensor emparejado (horquilla, amortiguador, tija, cambio, potenciómetro…) en 5 niveles con la hora del último dato, y aviso de lo que hay que cargar. Junta los duplicados (mismo sensor por ANT+ y Bluetooth o como pieza de otro), muestra una pieza de cada clase (la que ha dado batería más reciente) y oculta los sensores sin datos desde hace más de 7 días |
+| **13 · Bajadas** | Detecta cada bajada (−4 % o más, 20 s y 30 m bajados). Durante la bajada: tiempo, mejor tiempo en la misma bajada de otras salidas, velocidad media y máxima, pendiente, % pedaleando, frenadas fuertes estimadas, pulso máximo y uso de horquilla y amortiguador (open, pedal, lock). Fuera: lista de bajadas de la salida con la diferencia con tu mejor tiempo |
 | **8 · Ruta prevista** | Con una ruta cargada: miniatura coloreada por el viento que tendrás al pasar, km que quedan, hora de llegada y seis puntos de control con hora de paso, temperatura, lluvia y viento relativo |
 
 **Capa de viento en el mapa:** con una ruta cargada, colorea cada tramo según te dará el viento previsto: rojo de cara, ámbar lateral y verde a favor. Se quita sola sin ruta o con viento de menos de 8 km/h, y se puede desactivar en ajustes.
@@ -73,7 +74,7 @@ Perfiles → página nueva de **un solo campo** → toca el campo → **Gregario
 ## Estructura
 ```
 app/src/main/kotlin/com/carlos/karoopantallas/
-├── PantallasExtension.kt     Registra las 12 pantallas y los 2 campos pequeños y arranca los procesos de fondo
+├── PantallasExtension.kt     Registra las 13 pantallas y los 2 campos pequeños y arranca los procesos de fondo
 ├── PageScreen.kt             Recoge los datos y envía la imagen al Karoo cada segundo
 ├── MainActivity.kt           Pantalla de ajustes
 ├── render/                   Dibujo (Painter, Palette) y una clase por pantalla
@@ -91,3 +92,6 @@ app/src/main/kotlin/com/carlos/karoopantallas/
     └── Snapshot.kt, Streams.kt, Polyline.kt
 karoo-ext/                    SDK oficial de Hammerhead (v1.1.9, Apache 2.0)
 ```
+
+## Datos en el archivo FIT (para intervals.icu)
+La app añade al archivo de la actividad, cada segundo: `bajada` (1 en bajada), `fa_horquilla` y `fa_amortiguador` (0 open, 1 pedal, 2 lock) y `deceleracion` (m/s²); y en el resumen: `bajadas`, `tiempo_bajando`, `desnivel_bajando`, `pct_open_bajando` y `frenadas_bajando`. En intervals.icu se ven añadiéndolos como campos personalizados (Settings → Custom Fields → Activity streams / Activity fields, con el mismo nombre).

@@ -2,9 +2,9 @@
   "label": "Gregario Karoo",
   "packageName": "com.carlos.karoopantallas",
   "latestApkUrl": "https://github.com/karlukich/Pantallas-v1.2/releases/latest/download/gregario-karoo.apk",
-  "latestVersion": "1.13",
-  "latestVersionCode": 14,
+  "latestVersion": "1.14",
+  "latestVersionCode": 15,
   "developer": "Carlos Castillo",
-  "description": "Doce pantallas de datos a página completa (ruta, velocidad y tiempo, potencia, pulso, subida, entreno, tiempo, ruta prevista, stamina, resumen, MTB con Flight Attendant y baterías), campos pequeños para el mapa, color automático y avisos de comer, beber y lluvia.",
-  "releaseNotes": "En la MTB (con Flight Attendant, sin radar) la franja derecha muestra una barra lateral con la posición de la suspensión, el modo, la zona de esfuerzo y las baterías."
+  "description": "Trece pantallas de datos a página completa (ruta, velocidad y tiempo, potencia, pulso, subida, entreno, tiempo, ruta prevista, stamina, resumen, MTB con Flight Attendant, baterías y bajadas), campos pequeños para el mapa, color automático y avisos de comer, beber y lluvia.",
+  "releaseNotes": "Nueva pantalla 13 · Bajadas: detecta cada bajada y mide tiempo, mejor tiempo en la misma bajada, velocidad, pendiente, pedaleo, frenadas y uso de la suspensión. Los datos se escriben en el archivo FIT para analizarlos en intervals.icu."
 }

@@ -20,6 +20,7 @@ class Snapshot(
     val weather: WeatherState = WeatherState.EMPTY,
     val route: RouteState = RouteState.EMPTY,
     val stamina: StaminaState = StaminaState.EMPTY,
+    val descents: DescentState = DescentState.EMPTY,
 ) {
     /**
      * Valor de un tipo de dato. Si se indica campo se usa ese (o el único valor, si solo hay uno);

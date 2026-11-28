@@ -5,7 +5,8 @@
     displayName="@string/extension_name"
     icon="@drawable/ic_app"
     scansDevices="false"
-    mapLayer="true">
+    mapLayer="true"
+    fitFile="true">
     <DataType
         typeId="ruta-oscura"
         displayName="@string/ruta_name"
@@ -78,6 +79,12 @@
         description="@string/baterias_desc"
         graphical="true"
         icon="@drawable/ic_stamina" />
+    <DataType
+        typeId="bajadas-oscura"
+        displayName="@string/bajadas_name"
+        description="@string/bajadas_desc"
+        graphical="true"
+        icon="@drawable/ic_bajadas" />
     <!-- Campos pequeños para la página del mapa -->
     <DataType
         typeId="viento"

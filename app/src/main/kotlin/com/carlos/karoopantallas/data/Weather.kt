@@ -257,7 +257,7 @@ object Weather {
     }
 
     /** Distancia aproximada (equirectangular, sobra para unos km). Sin punto previo (0, 0) cuenta como lejos. */
-    private fun distanceKm(a1: Double, o1: Double, a2: Double, o2: Double): Double {
+    internal fun distanceKm(a1: Double, o1: Double, a2: Double, o2: Double): Double {
         if (abs(a1) < 1e-9 && abs(o1) < 1e-9) return Double.MAX_VALUE
         val dLat = Math.toRadians(a2 - a1)
         val dLon = Math.toRadians(o2 - o1) * cos(Math.toRadians((a1 + a2) / 2))

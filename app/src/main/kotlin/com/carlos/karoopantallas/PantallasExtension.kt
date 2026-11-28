@@ -10,6 +10,7 @@ import com.carlos.karoopantallas.data.Settings
 import com.carlos.karoopantallas.data.Stamina
 import com.carlos.karoopantallas.data.Devices
 import com.carlos.karoopantallas.data.Suspension
+import com.carlos.karoopantallas.data.Descents
 import com.carlos.karoopantallas.data.Theme
 import com.carlos.karoopantallas.data.Weather
 import com.carlos.karoopantallas.render.ClimberLayout
@@ -17,6 +18,7 @@ import com.carlos.karoopantallas.render.StaminaLayout
 import com.carlos.karoopantallas.render.ResumenLayout
 import com.carlos.karoopantallas.render.MtbLayout
 import com.carlos.karoopantallas.render.BateriasLayout
+import com.carlos.karoopantallas.render.BajadasLayout
 import com.carlos.karoopantallas.render.TiempoLayout
 import com.carlos.karoopantallas.render.RutaPrevistaLayout
 import com.carlos.karoopantallas.render.VelocidadDistanciaCompactLayout
@@ -31,6 +33,11 @@ import io.hammerhead.karooext.extension.KarooExtension
 import io.hammerhead.karooext.internal.Emitter
 import io.hammerhead.karooext.models.HidePolyline
 import io.hammerhead.karooext.models.MapEffect
+import io.hammerhead.karooext.models.DeveloperField
+import io.hammerhead.karooext.models.FieldValue
+import io.hammerhead.karooext.models.FitEffect
+import io.hammerhead.karooext.models.WriteToRecordMesg
+import io.hammerhead.karooext.models.WriteToSessionMesg
 import io.hammerhead.karooext.models.OnNavigationState
 import io.hammerhead.karooext.models.ShowPolyline
 import kotlinx.coroutines.CoroutineScope
@@ -50,7 +57,7 @@ import timber.log.Timber
  * usaban las pantallas B sigan funcionando sin volver a configurarlas.
  * El id "pantallas" y los typeId deben coincidir con res/xml/extension_info.xml.
  */
-class PantallasExtension : KarooExtension("pantallas", "1.13") {
+class PantallasExtension : KarooExtension("pantallas", "1.14") {
 
     private val karooSystem by lazy { KarooSystemService(applicationContext) }
 
@@ -68,11 +75,58 @@ class PantallasExtension : KarooExtension("pantallas", "1.13") {
             "resumen" to ResumenLayout,
             "mtb" to MtbLayout,
             "baterias" to BateriasLayout,
+            "bajadas" to BajadasLayout,
         ).map { (key, layout) -> PageScreen(karooSystem, extension, "$key-oscura", layout) } + listOf(
             // Campos pequeños para la página del mapa
             PageScreen(karooSystem, extension, "viento", VientoCompactLayout),
             PageScreen(karooSystem, extension, "velocidad-distancia", VelocidadDistanciaCompactLayout),
         )
+    }
+
+    // ---------- Archivo FIT: datos de bajadas y Flight Attendant para analizarlos después (intervals.icu) ----------
+    private val fitDescent = DeveloperField(0, 2, "bajada", "")                  // uint8: 1 = en bajada
+    private val fitFront = DeveloperField(1, 2, "fa_horquilla", "")              // uint8: 0 open, 1 pedal, 2 lock
+    private val fitRear = DeveloperField(2, 2, "fa_amortiguador", "")            // uint8
+    private val fitDecel = DeveloperField(3, 136, "deceleracion", "m/s2")        // float32
+    private val fitCount = DeveloperField(4, 132, "bajadas", "")                 // uint16
+    private val fitTime = DeveloperField(5, 134, "tiempo_bajando", "s")          // uint32
+    private val fitDrop = DeveloperField(6, 132, "desnivel_bajando", "m")        // uint16
+    private val fitOpen = DeveloperField(7, 2, "pct_open_bajando", "%")          // uint8
+    private val fitBrakes = DeveloperField(8, 132, "frenadas_bajando", "")       // uint16
+
+    override fun startFit(emitter: Emitter<FitEffect>) {
+        val job = CoroutineScope(Dispatchers.IO).launch {
+            var n = 0
+            while (isActive) {
+                delay(1000)
+                try {
+                    val r = Descents.fitRecord()
+                    val values = mutableListOf(
+                        FieldValue(fitDescent, if (r.inDescent) 1.0 else 0.0),
+                        FieldValue(fitDecel, r.decel),
+                    )
+                    r.front?.let { values += FieldValue(fitFront, it.toDouble()) }
+                    r.rear?.let { values += FieldValue(fitRear, it.toDouble()) }
+                    emitter.onNext(WriteToRecordMesg(values))
+                    // El resumen de la sesión se reescribe cada 30 s (vale el último)
+                    if (++n % 30 == 0) {
+                        Descents.fitSession()?.let { s ->
+                            val sv = mutableListOf(
+                                FieldValue(fitCount, s.count.toDouble()),
+                                FieldValue(fitTime, s.seconds.toDouble()),
+                                FieldValue(fitDrop, s.drop),
+                                FieldValue(fitBrakes, s.brakes.toDouble()),
+                            )
+                            s.openPct?.let { sv += FieldValue(fitOpen, it) }
+                            emitter.onNext(WriteToSessionMesg(sv))
+                        }
+                    }
+                } catch (e: Exception) {
+                    Timber.e(e, "FIT: error escribiendo bajadas")
+                }
+            }
+        }
+        emitter.setCancellable { job.cancel() }
     }
 
     override fun onCreate() {
@@ -90,6 +144,7 @@ class PantallasExtension : KarooExtension("pantallas", "1.13") {
                 Stamina.start(karooSystem, applicationContext)
                 Devices.start(karooSystem)
                 Suspension.start(karooSystem)
+                Descents.start(karooSystem, applicationContext)
             }
         }
     }
@@ -146,6 +201,7 @@ class PantallasExtension : KarooExtension("pantallas", "1.13") {
         Stamina.stop()
         Devices.stop()
         Suspension.stop()
+        Descents.stop()
         karooSystem.disconnect()
         super.onDestroy()
     }

@@ -5,6 +5,7 @@ import android.widget.RemoteViews
 import com.carlos.karoopantallas.data.RideTracker
 import com.carlos.karoopantallas.data.Snapshot
 import com.carlos.karoopantallas.data.Stamina
+import com.carlos.karoopantallas.data.Descents
 import com.carlos.karoopantallas.data.Suspension
 import com.carlos.karoopantallas.render.BateriasLayout
 import com.carlos.karoopantallas.render.MtbLayout
@@ -99,7 +100,7 @@ class PageScreen(
             // Latido de 1 s: redibuja aunque no cambie ningún dato (previsión, color automático, parado)
             val tick = flow { while (true) { emit(Unit); delay(1000) } }
             combine(points, profile, navigation, ride, tick) { p, prof, nav, rs, _ ->
-                Snapshot(p, prof, rs, nav, RideTracker.state(), Weather.current(), RouteForecast.current(), Stamina.current())
+                Snapshot(p, prof, rs, nav, RideTracker.state(), Weather.current(), RouteForecast.current(), Stamina.current(), Descents.current())
             }
                 .sample(1000)
                 .collect { snap ->
