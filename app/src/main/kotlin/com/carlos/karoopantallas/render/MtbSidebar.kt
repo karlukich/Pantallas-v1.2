@@ -82,12 +82,16 @@ object MtbSidebar {
         if (foot.isNotEmpty()) p.txt(foot, CX, top + h - 8f, 11f, fg, A.C)
     }
 
-    /** Una franja por batería: fondo gris, relleno según la carga (5 niveles) del color del estado y la letra. */
+    /**
+     * Una fila por batería: la letra de la pieza arriba y debajo 5 recuadros alargados, uno por nivel de carga;
+     * se pintan tantos como nivel tenga (5 de 5, 3 de 5…), del color del estado, y el resto quedan en gris.
+     */
     private fun batteries(p: Painter, pal: Palette, list: List<DeviceBattery>, top: Float) {
         val rowH = min(124f, (Painter.H - top) / list.size)
+        val segGap = 2f
+        val segW = (W - 4 * segGap) / 5f
         list.forEachIndexed { i, b ->
             val y = top + i * rowH
-            val bottom = y + rowH - 3f
             val color = when (b.level) {
                 5, 4 -> pal.zone(1)
                 3 -> pal.zone(2)
@@ -95,9 +99,6 @@ object MtbSidebar {
                 1 -> pal.zone(4)
                 else -> pal.unit
             }
-            p.rect(X0, y, X1, bottom, pal.track)
-            val fillW = W * b.level / 5f
-            if (fillW > 0) p.rect(X0, y, X0 + fillW, bottom, color)
             val code = when (b.label) {
                 "HORQUILLA" -> "H"
                 "AMORTIGUADOR" -> "A"
@@ -107,8 +108,14 @@ object MtbSidebar {
                 "DESVIADOR" -> "D"
                 else -> b.label.take(1)
             }
-            // La letra va sobre el relleno si llega; si la carga es mínima, sobre el fondo gris
-            p.txt(code, X0 + 7f, (y + bottom) / 2f + 7f, 18f, if (fillW >= 16f) pal.bg else pal.text)
+            val letter = min(18f, rowH * 0.3f)
+            p.txt(code, CX, y + letter + 1f, letter, if (b.low) color else pal.label, A.C)
+            val segTop = y + letter + 5f
+            val segBottom = y + rowH - 5f
+            for (k in 0 until 5) {
+                val x = X0 + k * (segW + segGap)
+                p.rect(x, segTop, x + segW, segBottom, if (k < b.level) color else pal.track)
+            }
         }
     }
 }

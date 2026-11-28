@@ -2,9 +2,9 @@
   "label": "Gregario Karoo",
   "packageName": "com.carlos.karoopantallas",
   "latestApkUrl": "https://github.com/karlukich/Pantallas-v1.2/releases/latest/download/gregario-karoo.apk",
-  "latestVersion": "1.15",
-  "latestVersionCode": 16,
+  "latestVersion": "1.16",
+  "latestVersionCode": 17,
   "developer": "Carlos Castillo",
   "description": "Trece pantallas de datos a página completa (ruta, velocidad y tiempo, potencia, pulso, subida, entreno, tiempo, ruta prevista, stamina, resumen, MTB con Flight Attendant, baterías y bajadas), campos pequeños para el mapa, color automático y avisos de comer, beber y lluvia.",
-  "releaseNotes": "Barra lateral de MTB tipo semáforo: horquilla y amortiguador en bloques grandes del color de su posición, zona de esfuerzo y una barra de carga por batería, ocupando todo el alto."
+  "releaseNotes": "Barra lateral de MTB: cada batería con 5 recuadros que se pintan según la carga (5 de 5, 3 de 5…)."
 }
