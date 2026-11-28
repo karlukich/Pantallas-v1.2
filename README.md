@@ -1,4 +1,4 @@
-# Gregario Karoo · v1.16
+# Gregario Karoo · v1.17
 
 Extensión para Hammerhead Karoo con trece pantallas de datos a página completa, dos campos pequeños para la página del mapa y avisos de comer, beber y lluvia durante la salida.
 

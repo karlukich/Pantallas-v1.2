@@ -30,10 +30,9 @@
                 android:resource="@xml/extension_info" />
         </service>
 
-        <!-- Opcional: enlace al manifest.json de tu release de GitHub para que el Karoo avise de actualizaciones.
-             Cambia TU_USUARIO por tu usuario de GitHub si publicas el proyecto allí. -->
+        <!-- Enlace al manifest.json de la última release de GitHub: el Karoo avisa y descarga las actualizaciones. -->
         <meta-data
             android:name="io.hammerhead.karooext.MANIFEST_URL"
-            android:value="https://github.com/TU_USUARIO/GregarioKaroo/releases/latest/download/manifest.json" />
+            android:value="https://github.com/karlukich/Pantallas-v1.2/releases/latest/download/manifest.json" />
     </application>
 </manifest>
