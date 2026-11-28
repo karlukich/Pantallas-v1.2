@@ -2,9 +2,9 @@
   "label": "Gregario Karoo",
   "packageName": "com.carlos.karoopantallas",
   "latestApkUrl": "https://github.com/karlukich/Pantallas-v1.2/releases/latest/download/gregario-karoo.apk",
-  "latestVersion": "1.11",
-  "latestVersionCode": 12,
+  "latestVersion": "1.12",
+  "latestVersionCode": 13,
   "developer": "Carlos Castillo",
   "description": "Doce pantallas de datos a página completa (ruta, velocidad y tiempo, potencia, pulso, subida, entreno, tiempo, ruta prevista, stamina, resumen, MTB con Flight Attendant y baterías), campos pequeños para el mapa, color automático y avisos de comer, beber y lluvia.",
-  "releaseNotes": "Nuevas pantallas 11 · MTB Flight Attendant y 12 · Baterías (Karoo y sensores SRAM: suspensión, tija, cambio y potenciómetro)."
+  "releaseNotes": "Baterías: ya no salen sensores duplicados (mismo sensor por ANT+ y Bluetooth, o como pieza de otro) ni los de otra bici. Nuevo ajuste para ver la lista completa."
 }

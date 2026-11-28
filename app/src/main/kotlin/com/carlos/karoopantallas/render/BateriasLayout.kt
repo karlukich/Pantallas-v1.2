@@ -72,6 +72,7 @@ object BateriasLayout : Layout {
         "TIJA" -> "La tija"
         "CAMBIO" -> "El cambio"
         "POTENCIÓMETRO" -> "El potenciómetro"
+        "DESVIADOR" -> "El desviador"
         else -> label.lowercase().replaceFirstChar { it.uppercase() }
     }
 

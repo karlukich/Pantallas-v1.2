@@ -111,6 +111,11 @@ object Settings {
         "Muestra en la pantalla 11 los números que manda el Karoo (posición, modo, zona, bias, batería) para comprobar que OPEN / PEDAL / LOCK y AUTO / MANUAL salen bien.",
     )
 
+    val batAll = BoolSetting(
+        "bat_todos", "Baterías: ver todos los sensores", false,
+        "Muestra en la pantalla 12 todos los sensores guardados en el Karoo, sin juntar duplicados, con el tipo de conexión. Sirve para revisar la lista.",
+    )
+
     // ---------- Pulso ----------
     val driftMinutes = IntSetting("deriva_min", "Deriva a partir de", "min", 20, 10, 60, 5, "Minutos grabados antes de mostrar la deriva pulso/potencia.")
 
@@ -122,7 +127,7 @@ object Settings {
         "TIEMPO" to listOf(weatherOn, windMap, rainAlert),
         "BICI" to listOf(bikeType, bikeKg),
         "STAMINA" to listOf(wPrime),
-        "MTB" to listOf(faRaw),
+        "MTB" to listOf(faRaw, batAll),
         "PULSO" to listOf(driftMinutes),
     )
 }

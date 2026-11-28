@@ -1,4 +1,4 @@
-# Gregario Karoo · v1.11
+# Gregario Karoo · v1.12
 
 Extensión para Hammerhead Karoo con doce pantallas de datos a página completa, dos campos pequeños para la página del mapa y avisos de comer, beber y lluvia durante la salida.
 
@@ -14,7 +14,7 @@ Extensión para Hammerhead Karoo con doce pantallas de datos a página completa,
 | **9 · Stamina** | Como en Garmin: stamina potencial (fondo, solo baja) y actual (reserva por encima del FTP), tiempo y km que te quedan a este ritmo, recomendación (afloja, no llegas, recupera, come, tienes margen), W' restante, potencia, % FTP de 5 min y evolución de la salida |
 | **10 · Resumen** | Resumen de la salida: tiempo en movimiento, distancia, desnivel, media, NP, IF, TSS, kJ, pulso medio, deriva, stamina potencial, hidratos de los avisos de comer, tiempo en zonas de potencia y de pulso, km a destino y llegada |
 | **11 · MTB Flight Attendant** | Horquilla y amortiguador con OPEN / PEDAL / LOCK, modo (auto, manual, override), bias, LSC, zona de esfuerzo, cambios de posición y batería; potencia, pulso, velocidad, pendiente, distancia, desnivel y presión de ruedas AXS (o el piñón si no hay sensores de presión) |
-| **12 · Baterías** | Batería del Karoo y de cada sensor emparejado (horquilla, amortiguador, tija, cambio, potenciómetro…) en 5 niveles con la hora del último dato, y aviso de lo que hay que cargar |
+| **12 · Baterías** | Batería del Karoo y de cada sensor emparejado (horquilla, amortiguador, tija, cambio, potenciómetro…) en 5 niveles con la hora del último dato, y aviso de lo que hay que cargar. Junta los duplicados (mismo sensor por ANT+ y Bluetooth o como pieza de otro), muestra una pieza de cada clase (la que ha dado batería más reciente) y oculta los sensores sin datos desde hace más de 7 días |
 | **8 · Ruta prevista** | Con una ruta cargada: miniatura coloreada por el viento que tendrás al pasar, km que quedan, hora de llegada y seis puntos de control con hora de paso, temperatura, lluvia y viento relativo |
 
 **Capa de viento en el mapa:** con una ruta cargada, colorea cada tramo según te dará el viento previsto: rojo de cara, ámbar lateral y verde a favor. Se quita sola sin ruta o con viento de menos de 8 km/h, y se puede desactivar en ajustes.
@@ -35,6 +35,7 @@ Extensión para Hammerhead Karoo con doce pantallas de datos a página completa,
 | Bici | Tipo (carretera o MTB) y peso de bici y bolsas, para la pantalla 8 | Carretera, 10 kg |
 | Stamina | W' (reserva por encima del FTP), por ejemplo el de intervals.icu | 20 kJ |
 | MTB | Flight Attendant: valores en bruto (para comprobar posiciones y modos) | No |
+| MTB | Baterías: ver todos los sensores (sin juntar duplicados, con el tipo de conexión) | No |
 | Pulso | Minutos antes de mostrar la deriva | 20 min |
 
 Los cambios se aplican al momento.
