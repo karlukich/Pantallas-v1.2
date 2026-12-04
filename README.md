@@ -1,4 +1,4 @@
-# Gregario Karoo · v1.17
+# Gregario Karoo · v1.18
 
 Extensión para Hammerhead Karoo con trece pantallas de datos a página completa, dos campos pequeños para la página del mapa y avisos de comer, beber y lluvia durante la salida.
 
@@ -95,3 +95,8 @@ karoo-ext/                    SDK oficial de Hammerhead (v1.1.9, Apache 2.0)
 
 ## Datos en el archivo FIT (para intervals.icu)
 La app añade al archivo de la actividad, cada segundo: `bajada` (1 en bajada), `fa_horquilla` y `fa_amortiguador` (0 open, 1 pedal, 2 lock) y `deceleracion` (m/s²); y en el resumen: `bajadas`, `tiempo_bajando`, `desnivel_bajando`, `pct_open_bajando` y `frenadas_bajando`. En intervals.icu se ven añadiéndolos como campos personalizados (Settings → Custom Fields → Activity streams / Activity fields, con el mismo nombre).
+
+## Cambio electrónico (Di2 / AXS) y botones del mando
+- **Campo «Marcha»** (pequeño, para cualquier página): plato × piñón en dientes (o en posiciones si el Karoo no los conoce), posición en el cassette y aviso si la batería del cambio está baja.
+- **Baterías:** el cambio Shimano (Di2, Ultegra, Dura-Ace, 105, GRX) sale como «CAMBIO»; al empezar la salida, si alguna batería está baja, salta un aviso.
+- **Acciones para los botones:** en el Karoo, Ajustes → Controles (o el mando emparejado) → asigna «He comido» o «Marcar vuelta» de Gregario a un botón. «He comido» apunta una ración (si responde a un aviso, lo confirma; si comes antes, retrasa el siguiente), y el resumen pasa a mostrar lo comido de verdad.

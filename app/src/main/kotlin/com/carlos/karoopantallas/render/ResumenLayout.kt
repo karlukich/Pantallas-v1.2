@@ -65,7 +65,7 @@ object ResumenLayout : Layout {
             Cell("PULSO", Fmt.int(s.v(Type.AVERAGE_HR)), "ppm"),
             Cell("DERIVA", drift?.let { (if (it > 0) "+" else if (it < 0) "-" else "") + abs(it) } ?: Fmt.NONE, if (drift != null) "%" else null),
             Cell("STAMINA", Fmt.int(pot), if (pot != null) "%" else null, if (pot != null) StaminaLayout.level(pot, pal) else null),
-            Cell("COMIDO", if (Settings.fuelOn.value) Coach.fuel.eatenGrams().toString() else Fmt.NONE, if (Settings.fuelOn.value) "g" else null),
+            Cell(if (Coach.fuel.usesButton()) "COMIDO" else "AVISOS", if (Settings.fuelOn.value) Coach.fuel.eatenGrams().toString() else Fmt.NONE, if (Settings.fuelOn.value) "g" else null),
         ))
 
         zones(p, pal, "ZONAS DE POTENCIA", s.tracker.powerZoneMs, 363f, 372f)

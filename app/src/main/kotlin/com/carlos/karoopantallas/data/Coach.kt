@@ -155,14 +155,45 @@ class Fuel {
     private var burned = 0.0
     private var drinkProgress = 0.0
     @Volatile private var lastEatSecond = -1
+    /** Gramos que has apuntado con el botón «He comido» */
+    @Volatile private var confirmed = 0
+    /** El último aviso de comer ya lo has confirmado con el botón */
+    @Volatile private var reminderConfirmed = false
 
     fun reset() {
         window.fill(0.0); idx = 0; sum = 0.0; seconds = 0
         owed = 0.0; eaten = 0; burned = 0.0; drinkProgress = 0.0; lastEatSecond = -1
+        confirmed = 0; reminderConfirmed = false
     }
 
-    /** Gramos de hidratos de los avisos de comer de esta salida (lo que la app te ha pedido comer). */
-    fun eatenGrams(): Int = eaten
+    /**
+     * Gramos comidos en esta salida: los que has apuntado con el botón «He comido» si lo usas;
+     * si no lo has usado, los de los avisos de comer (lo que la app te ha pedido comer).
+     */
+    fun eatenGrams(): Int = if (confirmed > 0) confirmed else eaten
+
+    /** ¿Lo que muestra [eatenGrams] es lo apuntado con el botón (real) o lo de los avisos (supuesto)? */
+    fun usesButton(): Boolean = confirmed > 0
+
+    /** Aviso de comer reciente que aún no has confirmado con el botón */
+    fun pendingReminder(): Boolean = !reminderConfirmed && (secondsSinceEat() ?: Int.MAX_VALUE) in 0..300
+
+    /**
+     * Botón «He comido»: apunta una ración. Si responde a un aviso de los últimos 10 min, solo lo confirma;
+     * si comes por tu cuenta, cuenta como adelantado y el siguiente aviso se retrasa.
+     */
+    @Synchronized
+    fun markEaten(): Int {
+        val portion = Settings.fuelPortion.value
+        val since = secondsSinceEat()
+        if (since != null && since in 0..600 && !reminderConfirmed) {
+            reminderConfirmed = true
+        } else {
+            owed -= portion
+        }
+        confirmed += portion
+        return confirmed
+    }
 
     /** Segundos desde el último aviso de comer (null si aún no ha habido ninguno). */
     fun secondsSinceEat(): Int? = lastEatSecond.takeIf { it >= 0 }?.let { seconds - it }
@@ -191,6 +222,7 @@ class Fuel {
     }
 
     /** Un segundo grabando. Devuelve un aviso si toca. */
+    @Synchronized
     fun tick(watts: Double, ftp: Double, temp: Double?): Reminder? {
         val w = watts.coerceIn(0.0, 2500.0)
         sum += w - window[idx]
@@ -219,6 +251,7 @@ class Fuel {
             owed -= portion
             eaten += portion
             lastEatSecond = seconds
+            reminderConfirmed = false
             return Reminder.Eat(portion, rate.roundToInt(), eaten, burned.roundToInt())
         }
         return null

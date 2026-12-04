@@ -29,6 +29,10 @@
     <string name="baterias_desc">Batería del Karoo y de cada sensor emparejado (horquilla, amortiguador, tija, cambio, potenciómetro…) en 5 niveles, con aviso de lo que hay que cargar.</string>
     <string name="bajadas_name">13 · Bajadas</string>
     <string name="bajadas_desc">Detecta cada bajada y mide tiempo, mejor tiempo en la misma bajada, velocidad, pendiente, pedaleo, frenadas fuertes, pulso y uso de la suspensión (open, pedal, lock). Fuera de las bajadas, la lista de la salida.</string>
+    <string name="marcha_name">Marcha (campo pequeño)</string>
+    <string name="marcha_desc">Plato × piñón del cambio electrónico (Di2, AXS), posición en el cassette y aviso si la batería del cambio está baja.</string>
+    <string name="accion_comido">He comido</string>
+    <string name="accion_vuelta">Marcar vuelta</string>
     <string name="viento_name">Viento (campo pequeño)</string>
     <string name="viento_desc">Flecha del viento relativa a tu marcha, km/h y si es de cara, lateral o a favor. Para la página del mapa.</string>
     <string name="velocidad_distancia_name">Velocidad + distancia (campo pequeño)</string>

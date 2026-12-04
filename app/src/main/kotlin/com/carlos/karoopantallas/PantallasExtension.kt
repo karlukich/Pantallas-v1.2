@@ -23,6 +23,7 @@ import com.carlos.karoopantallas.render.TiempoLayout
 import com.carlos.karoopantallas.render.RutaPrevistaLayout
 import com.carlos.karoopantallas.render.VelocidadDistanciaCompactLayout
 import com.carlos.karoopantallas.render.VientoCompactLayout
+import com.carlos.karoopantallas.render.MarchaCompactLayout
 import com.carlos.karoopantallas.render.EntrenoLayout
 import com.carlos.karoopantallas.render.PotenciaLayout
 import com.carlos.karoopantallas.render.PulsoLayout
@@ -32,6 +33,10 @@ import io.hammerhead.karooext.KarooSystemService
 import io.hammerhead.karooext.extension.KarooExtension
 import io.hammerhead.karooext.internal.Emitter
 import io.hammerhead.karooext.models.HidePolyline
+import io.hammerhead.karooext.models.InRideAlert
+import io.hammerhead.karooext.models.MarkLap
+import io.hammerhead.karooext.models.PlayBeepPattern
+import io.hammerhead.karooext.models.RideState
 import io.hammerhead.karooext.models.MapEffect
 import io.hammerhead.karooext.models.DeveloperField
 import io.hammerhead.karooext.models.FieldValue
@@ -57,7 +62,7 @@ import timber.log.Timber
  * usaban las pantallas B sigan funcionando sin volver a configurarlas.
  * El id "pantallas" y los typeId deben coincidir con res/xml/extension_info.xml.
  */
-class PantallasExtension : KarooExtension("pantallas", "1.17") {
+class PantallasExtension : KarooExtension("pantallas", "1.18") {
 
     private val karooSystem by lazy { KarooSystemService(applicationContext) }
 
@@ -80,6 +85,7 @@ class PantallasExtension : KarooExtension("pantallas", "1.17") {
             // Campos pequeños para la página del mapa
             PageScreen(karooSystem, extension, "viento", VientoCompactLayout),
             PageScreen(karooSystem, extension, "velocidad-distancia", VelocidadDistanciaCompactLayout),
+            PageScreen(karooSystem, extension, "marcha", MarchaCompactLayout),
         )
     }
 
@@ -145,7 +151,65 @@ class PantallasExtension : KarooExtension("pantallas", "1.17") {
                 Devices.start(karooSystem)
                 Suspension.start(karooSystem)
                 Descents.start(karooSystem, applicationContext)
+                watchBatteriesAtStart()
             }
+        }
+    }
+
+    /** Al empezar una salida (pasados 30 s, para que los sensores manden su batería), avisa si alguna está baja. */
+    private fun watchBatteriesAtStart() {
+        CoroutineScope(Dispatchers.IO).launch {
+            var prev: RideState? = null
+            karooSystem.consumerFlow<RideState>().collect { state ->
+                if (prev is RideState.Idle && state is RideState.Recording) {
+                    launch {
+                        delay(30_000)
+                        val low = Devices.current().filter { it.low }
+                        if (low.isNotEmpty()) {
+                            val critical = low.any { it.level == 1 }
+                            karooSystem.dispatch(
+                                InRideAlert(
+                                    id = "bateria",
+                                    icon = R.drawable.ic_stamina,
+                                    title = if (critical) "Batería crítica" else "Batería baja",
+                                    detail = low.joinToString(", ") { it.label.lowercase().replaceFirstChar { c -> c.uppercase() } } +
+                                        " · " + low.joinToString(", ") { it.device },
+                                    autoDismissMs = 15_000L,
+                                    backgroundColor = R.color.aviso_comer_fondo,
+                                    textColor = R.color.aviso_texto,
+                                ),
+                            )
+                        }
+                    }
+                }
+                prev = state
+            }
+        }
+    }
+
+    /**
+     * Acciones para los botones del mando (AXS, Di2…), que se asignan en los ajustes del Karoo:
+     *  - «He comido»: apunta una ración de hidratos (ver [com.carlos.karoopantallas.data.Fuel.markEaten]).
+     *  - «Marcar vuelta»: nueva vuelta en la actividad.
+     */
+    override fun onBonusAction(actionId: String) {
+        when (actionId) {
+            "comido" -> {
+                val total = Coach.fuel.markEaten()
+                karooSystem.dispatch(PlayBeepPattern(listOf(PlayBeepPattern.Tone(2500, 120))))
+                karooSystem.dispatch(
+                    InRideAlert(
+                        id = "comido",
+                        icon = R.drawable.ic_comer,
+                        title = "Apuntado: ${Settings.fuelPortion.value} g",
+                        detail = "Llevas $total g de hidratos en esta salida",
+                        autoDismissMs = 5_000L,
+                        backgroundColor = R.color.aviso_comer_fondo,
+                        textColor = R.color.aviso_texto,
+                    ),
+                )
+            }
+            "vuelta" -> karooSystem.dispatch(MarkLap)
         }
     }
 

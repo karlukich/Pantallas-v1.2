@@ -135,7 +135,7 @@ object Devices {
             // Antes que el cambio: un potenciómetro SRAM puede llevar «Eagle» en el nombre
             listOf("power", "quarq", "dzero", "potenc").any { it in n } -> "POTENCIÓMETRO" to 4
             listOf("front derailleur", "desviador").any { it in n } || n.split(" ", "_", "-").any { it == "fd" } -> "DESVIADOR" to 5
-            listOf("derailleur", "transmission", "eagle", "shift", "cambio").any { it in n } ||
+            listOf("derailleur", "transmission", "eagle", "shift", "cambio", "di2", "shimano", "ultegra", "dura-ace", "dura ace", "grx", "105").any { it in n } ||
                 n.split(" ", "_", "-").any { it == "rd" } -> "CAMBIO" to 3
             else -> name.uppercase().take(18) to 9
         }

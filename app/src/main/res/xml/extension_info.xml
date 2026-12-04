@@ -98,4 +98,17 @@
         description="@string/velocidad_distancia_desc"
         graphical="true"
         icon="@drawable/ic_velocidad_distancia" />
+    <DataType
+        typeId="marcha"
+        displayName="@string/marcha_name"
+        description="@string/marcha_desc"
+        graphical="true"
+        icon="@drawable/ic_marcha" />
+    <!-- Acciones para asignar a los botones del mando (AXS, Di2…) en los ajustes del Karoo -->
+    <BonusAction
+        actionId="comido"
+        displayName="@string/accion_comido" />
+    <BonusAction
+        actionId="vuelta"
+        displayName="@string/accion_vuelta" />
 </ExtensionInfo>

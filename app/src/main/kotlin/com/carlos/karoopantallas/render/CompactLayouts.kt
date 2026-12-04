@@ -106,3 +106,57 @@ object VelocidadDistanciaCompactLayout : Layout {
         }
     }
 }
+
+/**
+ * Marcha (Di2 / AXS): plato × piñón en dientes («50 × 17») o en posiciones («2 × 7») si el Karoo no conoce
+ * los dientes; arriba a la derecha la posición en el cassette («7/12») o el aviso de batería baja del cambio;
+ * abajo, si cabe, el cassette con el piñón actual iluminado.
+ */
+object MarchaCompactLayout : Layout {
+    override val types = listOf(Type.SHIFTING_FRONT_GEAR, Type.SHIFTING_REAR_GEAR)
+    override val compact = true
+
+    override fun draw(p: Painter, s: Snapshot, pal: Palette) {
+        val pad = Cell.pad(p)
+        fun f(type: String, field: String) = s.v(type, field)?.let { Math.round(it).toInt() }
+        val front = f(Type.SHIFTING_FRONT_GEAR, io.hammerhead.karooext.models.DataType.Field.SHIFTING_FRONT_GEAR)
+        val frontT = f(Type.SHIFTING_FRONT_GEAR, io.hammerhead.karooext.models.DataType.Field.SHIFTING_FRONT_GEAR_TEETH)
+        val rear = f(Type.SHIFTING_REAR_GEAR, io.hammerhead.karooext.models.DataType.Field.SHIFTING_REAR_GEAR)
+        val rearT = f(Type.SHIFTING_REAR_GEAR, io.hammerhead.karooext.models.DataType.Field.SHIFTING_REAR_GEAR_TEETH)
+        val rearMax = f(Type.SHIFTING_REAR_GEAR, io.hammerhead.karooext.models.DataType.Field.SHIFTING_REAR_GEAR_MAX)
+
+        // Batería del cambio baja: se avisa en la cabecera
+        val lowShift = com.carlos.karoopantallas.data.Devices.current().firstOrNull { it.label == "CAMBIO" && it.low }
+        val (right, rightColor) = when {
+            lowShift != null -> "BAT ${if (lowShift.level == 1) "CRÍTICA" else "BAJA"}" to (if (lowShift.level == 1) pal.zone(4) else pal.zone(3))
+            rear != null && rearMax != null -> "$rear/$rearMax" to pal.unit
+            else -> null to null
+        }
+        val top = Cell.header(p, pal, "MARCHA", right, rightColor)
+
+        val text = when {
+            frontT != null && rearT != null -> "$frontT × $rearT"
+            front != null && rear != null -> "$front × $rear"
+            rear != null -> "$rear"
+            else -> Fmt.NONE
+        }
+        val showCassette = rear != null && rearMax != null && rearMax in 2..14 && p.hPx > 140f
+        val barH = if (showCassette) (p.hPx * 0.1f).coerceIn(8f, 18f) else 0f
+        val areaTop = top + pad * 0.5f
+        val areaH = p.hPx - areaTop - pad - (if (showCassette) barH + pad * 0.6f else 0f)
+        val size = p.fitNum(text, areaH * 0.9f / Painter.CAP, p.wPx - pad * 2)
+        val base = areaTop + areaH / 2f + size * Painter.CAP / 2f
+        p.num(text, p.wPx / 2f, base, size, pal.text, A.C)
+
+        if (showCassette) {
+            val n = rearMax!!
+            val gap = 3f
+            val w = (p.wPx - pad * 2 - gap * (n - 1)) / n
+            val y = p.hPx - pad - barH
+            for (i in 1..n) {
+                val x = pad + (i - 1) * (w + gap)
+                p.rect(x, y, x + w, y + barH, if (i == rear) pal.lime else pal.track)
+            }
+        }
+    }
+}

@@ -272,7 +272,7 @@ object Stamina {
         }
         // 4. Toca comer (aviso de comer de los últimos 5 min)
         val sinceEat = Coach.fuel.secondsSinceEat()
-        if (Settings.fuelOn.value && sinceEat != null && sinceEat in 0..300) {
+        if (Settings.fuelOn.value && sinceEat != null && sinceEat in 0..300 && Coach.fuel.pendingReminder()) {
             candidates += Advice(AdviceKind.COME, "Toca comer: ~${Settings.fuelPortion.value} g de hidratos para mantener la potencial")
         }
         // 5. Margen: reserva casi llena y fondo alto
