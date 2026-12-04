@@ -69,7 +69,11 @@ class MainActivity : Activity() {
         setOnClickListener { onClick() }
     }
 
-    /** Una tarjeta: nombre y ayuda a la izquierda; valor y controles a la derecha. */
+    /**
+     * Una tarjeta. Los ajustes de sí/no llevan el nombre y el botón en la misma línea; los de número y los de
+     * opciones, el nombre arriba a todo lo ancho y los controles debajo a la derecha, para que un valor ancho
+     * («2105 mm») no deje el nombre en una columna estrecha con una palabra por línea.
+     */
     private fun row(item: Any): View {
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -84,8 +88,19 @@ class MainActivity : Activity() {
         val name = label("", 16f, fg, bold = true).apply {
             layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
         }
-        val value = label("", 18f, accent, bold = true).apply { setPadding(dp(8), 0, dp(8), 0) }
+        val value = label("", 18f, accent, bold = true).apply {
+            setPadding(dp(8), 0, dp(8), 0)
+            gravity = Gravity.CENTER
+            minWidth = dp(96)
+        }
         line.addView(name)
+        // Línea de controles debajo del nombre (número y opciones)
+        val controls = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL or Gravity.END
+            setPadding(0, dp(8), 0, 0)
+        }
+        var stacked = false
 
         val help: String
         when (item) {
@@ -93,9 +108,10 @@ class MainActivity : Activity() {
                 name.text = item.label
                 help = item.help
                 fun show() { value.text = "${item.value} ${item.unit}" }
-                line.addView(button("−") { item.set(item.value - item.step); show() })
-                line.addView(value)
-                line.addView(button("+") { item.set(item.value + item.step); show() })
+                controls.addView(button("−") { item.set(item.value - item.step); show() })
+                controls.addView(value)
+                controls.addView(button("+") { item.set(item.value + item.step); show() })
+                stacked = true
                 show()
             }
             is Settings.BoolSetting -> {
@@ -113,12 +129,14 @@ class MainActivity : Activity() {
                 lateinit var b: TextView
                 fun show() { b.text = item.options[item.value] }
                 b = button("") { item.set((item.value + 1) % item.options.size); show() }
-                line.addView(b)
+                controls.addView(b)
+                stacked = true
                 show()
             }
             else -> help = ""
         }
         box.addView(line)
+        if (stacked) box.addView(controls, LinearLayout.LayoutParams(-1, -2))
         if (help.isNotEmpty()) box.addView(label(help, 13f, muted).apply { setPadding(0, dp(6), 0, 0) })
         return box
     }
