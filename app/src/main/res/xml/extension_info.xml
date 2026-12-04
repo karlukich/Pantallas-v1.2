@@ -85,6 +85,12 @@
         description="@string/bajadas_desc"
         graphical="true"
         icon="@drawable/ic_bajadas" />
+    <DataType
+        typeId="carretera-oscura"
+        displayName="@string/carretera_name"
+        description="@string/carretera_desc"
+        graphical="true"
+        icon="@drawable/ic_marcha" />
     <!-- Campos pequeños para la página del mapa -->
     <DataType
         typeId="viento"

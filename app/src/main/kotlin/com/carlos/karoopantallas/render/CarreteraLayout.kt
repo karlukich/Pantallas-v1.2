@@ -1,0 +1,220 @@
+package com.carlos.karoopantallas.render
+
+import com.carlos.karoopantallas.data.DeviceBattery
+import com.carlos.karoopantallas.data.Devices
+import com.carlos.karoopantallas.data.Fmt
+import com.carlos.karoopantallas.data.Gears
+import com.carlos.karoopantallas.data.Settings
+import com.carlos.karoopantallas.data.Snapshot
+import com.carlos.karoopantallas.render.Common.R
+import com.carlos.karoopantallas.render.Painter.A
+import io.hammerhead.karooext.models.DataType.Field
+import io.hammerhead.karooext.models.DataType.Type
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.roundToInt
+
+/**
+ * 14 · Carretera Di2: marcha puesta (50 × 17) con su desarrollo en metros y la relación; platos y cassette con
+ * el piñón puesto; aviso de cruce de cadena; cadencia, velocidad y a qué velocidad irías a 90 rpm en esa marcha;
+ * tiempo en cada piñón y cambios hechos en la salida; y la batería del cambio, potenciómetro, radar, luz y pulso.
+ * Deja libre la franja derecha para el radar.
+ */
+object CarreteraLayout : Layout {
+    override val types = listOf(Type.SHIFTING_FRONT_GEAR, Type.SHIFTING_REAR_GEAR, Type.CADENCE, Type.SPEED)
+
+    private const val L = 18f
+
+    private fun Double?.i() = this?.roundToInt()
+
+    override fun draw(p: Painter, s: Snapshot, pal: Palette) {
+        val g = Gears.current()
+        val front = s.v(Type.SHIFTING_FRONT_GEAR, Field.SHIFTING_FRONT_GEAR).i()
+        val rear = s.v(Type.SHIFTING_REAR_GEAR, Field.SHIFTING_REAR_GEAR).i()
+        val frontT = s.v(Type.SHIFTING_FRONT_GEAR, Field.SHIFTING_FRONT_GEAR_TEETH).i()?.takeIf { it > 0 } ?: front?.let { g.frontTeeth[it] }
+        val rearT = s.v(Type.SHIFTING_REAR_GEAR, Field.SHIFTING_REAR_GEAR_TEETH).i()?.takeIf { it > 0 } ?: rear?.let { g.rearTeeth[it] }
+        val rearMax = s.v(Type.SHIFTING_REAR_GEAR, Field.SHIFTING_REAR_GEAR_MAX).i()
+            ?.takeIf { it in 2..14 } ?: g.rearTeeth.keys.maxOrNull()?.coerceAtLeast(g.rearSeconds.size)
+        val frontMax = s.v(Type.SHIFTING_FRONT_GEAR, Field.SHIFTING_FRONT_GEAR_MAX).i()
+            ?.takeIf { it in 1..3 } ?: g.frontTeeth.keys.maxOrNull()
+
+        val cross = crossChain(frontT, rearT, g.rearTeeth.values, g.frontTeeth.values)
+
+        // Cabecera
+        p.txt("CARRETERA DI2", L, 33f, 22f, pal.label)
+        if (cross != null) {
+            val w = p.wTxt("CRUCE DE CADENA", 18f) + 20f
+            p.rect(R - w, 10f, R, 42f, pal.zone(3))
+            p.txt("CRUCE DE CADENA", R - w / 2f, 33f, 18f, pal.bg, A.C)
+        } else if (g.shifts > 0) {
+            val uw = p.txt("CAMBIOS", R, 33f, 18f, pal.unit, A.R)
+            p.num("${g.shifts}", R - uw - 6f, 33f, 28f, pal.text, A.R)
+        }
+
+        // Marcha grande y desarrollo
+        val gear = when {
+            frontT != null && rearT != null -> "$frontT×$rearT"
+            front != null && rear != null -> "$front×$rear"
+            else -> Fmt.NONE
+        }
+        val ratio = if (frontT != null && rearT != null) frontT.toDouble() / rearT else null
+        val dev = ratio?.let { it * Settings.wheelMm.value / 1000.0 }
+        val gearColor = if (cross != null) pal.zone(3) else pal.text
+        val gearSize = p.fitNum(gear, 104f, 250f)
+        p.num(gear, L, 152f, gearSize, gearColor)
+        p.txt("DESARROLLO", R, 72f, 20f, pal.label, A.R)
+        val mw = p.txt("m", R, 124f, 20f, pal.unit, A.R)
+        p.num(Fmt.dec2(dev), R - mw - 4f, 124f, 50f, pal.text, A.R)
+        val rw = p.num(Fmt.dec2(ratio), R, 156f, 26f, pal.unit, A.R)
+        p.txt("RELACIÓN", R - rw - 8f, 156f, 16f, pal.unit, A.R)
+
+        // Platos y cassette
+        drivetrain(p, pal, front, frontMax, rear, rearMax, g.frontTeeth, g.rearTeeth, frontT, 178f)
+
+        // Cadencia, velocidad y velocidad a 90 rpm en esta marcha
+        val cad = s.v(Type.CADENCE)
+        val at90 = dev?.let { s.speed(it * 90 / 60.0) }
+        Common.row3(p, pal, 268f, 318f, 50f, listOf(
+            Triple("CADENCIA", Fmt.int(cad), cad?.let { if (it < 70 && (s.v(Type.SPEED) ?: 0.0) > 3) pal.zone(3) else null }),
+            Triple("VEL. ${s.speedUnit}", Fmt.dec1(s.speed(s.v(Type.SPEED))), null),
+            Triple("A 90 RPM", Fmt.dec1(at90), pal.lime),
+        ))
+
+        usage(p, pal, g.rearSeconds, g.frontSeconds, g.rearTeeth, g.frontTeeth, rear, 346f)
+        batteries(p, pal, 480f)
+    }
+
+    /**
+     * Cruce de cadena: plato grande con uno de los 2 piñones más grandes, o plato pequeño con uno de los 2 más
+     * pequeños. Si aún no conoce el cassette entero, usa umbrales fijos (≥ 28 con plato ≥ 46; ≤ 13 con plato ≤ 36).
+     */
+    internal fun crossChain(frontT: Int?, rearT: Int?, rearKnown: Collection<Int>, frontKnown: Collection<Int>): String? {
+        if (frontT == null || rearT == null) return null
+        val rings = frontKnown.toSortedSet()
+        val big = if (rings.size >= 2) frontT == rings.last() else frontT >= 46
+        val small = if (rings.size >= 2) frontT == rings.first() else frontT <= 36
+        val cogs = rearKnown.toSortedSet().toList()
+        val bigCog = if (cogs.size >= 8) rearT >= cogs[cogs.size - 2] else rearT >= 28
+        val smallCog = if (cogs.size >= 8) rearT <= cogs[1] else rearT <= 13
+        return when {
+            big && bigCog -> "GRANDE-GRANDE"
+            small && smallCog -> "PEQUEÑO-PEQUEÑO"
+            else -> null
+        }
+    }
+
+    /** Platos como fichas a la izquierda y cassette como tramos; resaltado lo puesto. */
+    private fun drivetrain(
+        p: Painter, pal: Palette, front: Int?, frontMax: Int?, rear: Int?, rearMax: Int?,
+        frontTeeth: Map<Int, Int>, rearTeeth: Map<Int, Int>, frontT: Int?, top: Float,
+    ) {
+        val h = 34f
+        var x = L
+        val rings = (frontMax ?: front ?: 0).coerceIn(0, 3)
+        // Plato grande primero (posición más alta = plato grande)
+        for (pos in rings downTo 1) {
+            val on = pos == front
+            p.rect(x, top, x + 50f, top + h, if (on) pal.lime else pal.track)
+            p.num(frontTeeth[pos]?.toString() ?: "P$pos", x + 25f, top + 26f, 22f, if (on) pal.bg else pal.unit, A.C)
+            x += 56f
+        }
+        if (rings > 0) x += 8f
+        val n = rearMax ?: return
+        val gap = 3f
+        val w = (R - x - gap * (n - 1)) / n
+        for (pos in 1..n) {
+            val sx = x + (pos - 1) * (w + gap)
+            val on = pos == rear
+            p.rect(sx, top, sx + w, top + h, if (on) pal.lime else pal.track)
+            rearTeeth[pos]?.let { t ->
+                p.num("$t", sx + w / 2f, top + h + 20f, 15f, if (on) pal.text else pal.unit, A.C)
+            }
+        }
+        if (rearTeeth.isEmpty() && frontT == null) {
+            p.txt("Los dientes salen al ir cambiando", x, top + h + 20f, 15f, pal.unit)
+        }
+    }
+
+    /** Tiempo en cada piñón (barras) y reparto entre platos. */
+    private fun usage(
+        p: Painter, pal: Palette, rearSec: List<Int>, frontSec: List<Int>,
+        rearTeeth: Map<Int, Int>, frontTeeth: Map<Int, Int>, rear: Int?, top: Float,
+    ) {
+        p.txt("USO DEL CAMBIO", L, top + 18f, 20f, pal.label)
+        val fTotal = frontSec.sum()
+        if (fTotal > 0 && frontSec.size >= 2) {
+            val txt = frontSec.withIndex().reversed().joinToString("  ") { (i, v) ->
+                "${frontTeeth[i + 1] ?: "P${i + 1}"}: ${(v * 100.0 / fTotal).roundToInt()} %"
+            }
+            p.txt(txt, R, top + 18f, 16f, pal.unit, A.R)
+        }
+        val barsTop = top + 30f
+        val barsBottom = top + 100f
+        val total = rearSec.sum()
+        if (total <= 0) {
+            p.rect(L, barsBottom - 2f, R, barsBottom, pal.track)
+            p.txt("Se llena mientras grabas la salida", L, barsTop + 40f, 18f, pal.unit)
+            return
+        }
+        val n = rearSec.size
+        val gap = 4f
+        val w = (R - L - gap * (n - 1)) / n
+        val most = rearSec.max()
+        rearSec.forEachIndexed { i, v ->
+            val x = L + i * (w + gap)
+            val h = if (most > 0) (barsBottom - barsTop) * v / most else 0f
+            p.rect(x, barsBottom - max(h, 2f), x + w, barsBottom, if (i + 1 == rear) pal.lime else pal.zone(1), if (v == most) 1f else 0.6f)
+            val pct = (v * 100.0 / total).roundToInt()
+            if (pct >= 5 && w >= 24f) p.txt("$pct", x + w / 2f, barsBottom - h - 4f, 13f, pal.unit, A.C)
+            p.num(rearTeeth[i + 1]?.toString() ?: "${i + 1}", x + w / 2f, barsBottom + 18f, 14f, pal.unit, A.C)
+        }
+    }
+
+    /** Baterías de lo que se lleva en carretera, en columnas con 5 tramos cada una. */
+    private fun batteries(p: Painter, pal: Palette, top: Float) {
+        p.rect(L, top, R, top + 2f, pal.track)
+        p.txt("BATERÍAS", L, top + 26f, 20f, pal.label)
+        val list = Devices.current()
+            .filter { it.label !in setOf("HORQUILLA", "AMORTIGUADOR", "TIJA") }
+            .take(5)
+        if (list.isEmpty()) {
+            p.txt("Sin datos de batería de los sensores", L, top + 80f, 18f, pal.unit)
+            return
+        }
+        val gap = 14f
+        val colW = (R - L - gap * (list.size - 1)) / list.size
+        list.forEachIndexed { i, b -> battery(p, pal, b, L + i * (colW + gap), colW, top + 38f) }
+    }
+
+    private fun battery(p: Painter, pal: Palette, b: DeviceBattery, x: Float, w: Float, top: Float) {
+        val color = when (b.level) {
+            5, 4 -> pal.zone(1)
+            3 -> pal.zone(2)
+            2 -> pal.zone(3)
+            1 -> pal.zone(4)
+            else -> pal.unit
+        }
+        val name = when (b.label) {
+            "POTENCIÓMETRO" -> "POTENCIA"
+            "DESVIADOR" -> "DESV."
+            else -> b.label
+        }
+        val size = min(16f, 16f * w / max(w, p.wTxt(name, 16f)))
+        p.txt(name, x, top + 16f, size, if (b.low) color else pal.label)
+        val segGap = 3f
+        val segW = (w - 4 * segGap) / 5f
+        for (k in 0 until 5) {
+            val sx = x + k * (segW + segGap)
+            p.rect(sx, top + 26f, sx + segW, top + 62f, if (k < b.level) color else pal.track)
+        }
+        val st = when (b.level) {
+            5 -> "NUEVA"
+            4 -> "BIEN"
+            3 -> "MEDIA"
+            2 -> "BAJA"
+            1 -> "CRÍTICA"
+            else -> Fmt.NONE
+        }
+        p.txt(st, x, top + 86f, 15f, if (b.low) color else pal.unit)
+    }
+}

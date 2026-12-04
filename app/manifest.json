@@ -2,9 +2,9 @@
   "label": "Gregario Karoo",
   "packageName": "com.carlos.karoopantallas",
   "latestApkUrl": "https://github.com/karlukich/Pantallas-v1.2/releases/latest/download/gregario-karoo.apk",
-  "latestVersion": "1.18",
-  "latestVersionCode": 19,
+  "latestVersion": "1.19",
+  "latestVersionCode": 20,
   "developer": "Carlos Castillo",
-  "description": "Trece pantallas de datos a página completa (ruta, velocidad y tiempo, potencia, pulso, subida, entreno, tiempo, ruta prevista, stamina, resumen, MTB con Flight Attendant, baterías y bajadas), campos pequeños para el mapa, color automático y avisos de comer, beber y lluvia.",
-  "releaseNotes": "Di2 y AXS: campo pequeño «Marcha» (plato × piñón y cassette), batería del cambio Shimano reconocida, aviso de batería baja al empezar y acciones «He comido» y «Marcar vuelta» para los botones del mando."
+  "description": "Catorce pantallas de datos a página completa (ruta, velocidad y tiempo, potencia, pulso, subida, entreno, tiempo, ruta prevista, stamina, resumen, MTB con Flight Attendant, baterías, bajadas y carretera Di2), campos pequeños para el mapa, color automático y avisos de comer, beber y lluvia.",
+  "releaseNotes": "Nueva pantalla 14 · Carretera Di2: marcha con desarrollo en metros, platos y cassette, aviso de cruce de cadena, velocidad a 90 rpm, uso de cada piñón y baterías de cambio, potenciómetro, radar, luz y pulso. Ajuste nuevo: circunferencia de la rueda."
 }

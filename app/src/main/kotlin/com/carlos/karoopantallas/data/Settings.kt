@@ -105,6 +105,12 @@ object Settings {
         "Energía que puedes gastar por encima del FTP antes de agotarte. Si usas intervals.icu, copia el W' de tu curva de potencia.",
     )
 
+    // ---------- Carretera ----------
+    val wheelMm = IntSetting(
+        "rueda_mm", "Circunferencia de la rueda (carretera)", "mm", 2105, 1900, 2400, 5,
+        "Para el desarrollo (metros por pedalada) de la pantalla 14. 700×25c ≈ 2096 mm, 700×28c ≈ 2105 mm, 700×32c ≈ 2155 mm.",
+    )
+
     // ---------- MTB ----------
     val faRaw = BoolSetting(
         "fa_bruto", "Flight Attendant: valores en bruto", false,
@@ -132,6 +138,7 @@ object Settings {
         "TIEMPO" to listOf(weatherOn, windMap, rainAlert),
         "BICI" to listOf(bikeType, bikeKg),
         "STAMINA" to listOf(wPrime),
+        "CARRETERA" to listOf(wheelMm),
         "MTB" to listOf(mtbSidebar, faRaw, batAll),
         "PULSO" to listOf(driftMinutes),
     )
