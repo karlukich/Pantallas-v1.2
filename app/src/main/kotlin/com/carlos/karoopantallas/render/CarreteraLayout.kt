@@ -68,8 +68,8 @@ object CarreteraLayout : Layout {
         val rw = p.num(Fmt.dec2(ratio), R, 156f, 26f, pal.unit, A.R)
         p.txt("RELACIÓN", R - rw - 8f, 156f, 16f, pal.unit, A.R)
 
-        // Platos y cassette
-        drivetrain(p, pal, front, frontMax, rear, rearMax, g.frontTeeth, g.rearTeeth, frontT, 178f)
+        // Dibujo de la transmisión vista desde arriba: platos, cassette y la cadena
+        topView(p, pal, front, frontMax, rear, rearMax, g.frontTeeth, g.rearTeeth, cross != null, 168f)
 
         // Cadencia, velocidad y velocidad a 90 rpm en esta marcha
         val cad = s.v(Type.CADENCE)
@@ -104,35 +104,80 @@ object CarreteraLayout : Layout {
         }
     }
 
-    /** Platos como fichas a la izquierda y cassette como tramos; resaltado lo puesto. */
-    private fun drivetrain(
+    /**
+     * La transmisión vista desde arriba, con la parte delantera a la izquierda: cada plato y cada piñón es una raya
+     * tan larga como su tamaño, colocada a su altura real de dentro a fuera (piñón pequeño y plato grande arriba,
+     * por fuera). La cadena une el plato y el piñón puestos: si va muy inclinada, estás cruzando (y sale en naranja).
+     * Los dientes que aún no conoce se estiman entre los conocidos (o con un 11-30 y 52/36 si no sabe ninguno).
+     */
+    private fun topView(
         p: Painter, pal: Palette, front: Int?, frontMax: Int?, rear: Int?, rearMax: Int?,
-        frontTeeth: Map<Int, Int>, rearTeeth: Map<Int, Int>, frontT: Int?, top: Float,
+        frontTeeth: Map<Int, Int>, rearTeeth: Map<Int, Int>, cross: Boolean, top: Float,
     ) {
-        val h = 34f
-        var x = L
-        val rings = (frontMax ?: front ?: 0).coerceIn(0, 3)
-        // Plato grande primero (posición más alta = plato grande)
-        for (pos in rings downTo 1) {
-            val on = pos == front
-            p.rect(x, top, x + 50f, top + h, if (on) pal.lime else pal.track)
-            p.num(frontTeeth[pos]?.toString() ?: "P$pos", x + 25f, top + 26f, 22f, if (on) pal.bg else pal.unit, A.C)
-            x += 56f
+        val nRear = (rearMax ?: rearTeeth.keys.maxOrNull() ?: 12).coerceIn(1, 14)
+        val nFront = (frontMax ?: frontTeeth.keys.maxOrNull() ?: 2).coerceIn(1, 3)
+        // El Karoo numera los piñones del grande (1) al pequeño y los platos del pequeño (1) al grande
+        val cogs = estimate(nRear, rearTeeth, 30, 11)
+        val rings = estimate(nFront, frontTeeth, if (nFront == 1) 44 else 36, if (nFront == 1) 44 else if (nFront == 2) 52 else 50)
+
+        val pitch = 5.6f
+        val y0 = top + 4f
+        val k = 2.3f
+        // Lado: el piñón más pequeño arriba (por fuera)
+        val byTeeth = cogs.indices.sortedBy { cogs[it] }
+        val cogY = FloatArray(nRear).also { a -> byTeeth.forEachIndexed { rank, i -> a[i] = y0 + rank * pitch } }
+        val yc = y0 + (nRear - 1) / 2f * pitch
+        val ringsBig = rings.indices.sortedByDescending { rings[it] }
+        val ringY = FloatArray(nFront).also { a ->
+            ringsBig.forEachIndexed { rank, i -> a[i] = yc + (rank - (nFront - 1) / 2f) * 22f }
         }
-        if (rings > 0) x += 8f
-        val n = rearMax ?: return
-        val gap = 3f
-        val w = (R - x - gap * (n - 1)) / n
-        for (pos in 1..n) {
-            val sx = x + (pos - 1) * (w + gap)
-            val on = pos == rear
-            p.rect(sx, top, sx + w, top + h, if (on) pal.lime else pal.track)
-            rearTeeth[pos]?.let { t ->
-                p.num("$t", sx + w / 2f, top + h + 20f, 15f, if (on) pal.text else pal.unit, A.C)
+        val ringCx = 112f
+        val cogCx = 352f
+
+        // Cadena primero, para que platos y piñones queden encima
+        val fi = front?.let { it - 1 }?.takeIf { it in 0 until nFront }
+        val ri = rear?.let { it - 1 }?.takeIf { it in 0 until nRear }
+        val hl = if (cross) pal.zone(3) else pal.lime
+        if (fi != null && ri != null) {
+            val x0 = ringCx + rings[fi] * k / 2f
+            val x1 = cogCx - cogs[ri] * k / 2f
+            p.line(x0, ringY[fi], x1, cogY[ri], hl, 4f)
+        }
+        for (i in 0 until nFront) {
+            val on = i == fi
+            val half = rings[i] * k / 2f
+            p.line(ringCx - half, ringY[i], ringCx + half, ringY[i], if (on) hl else pal.unit, if (on) 6f else 4f, if (on) 1f else 0.6f)
+            p.num("${rings[i]}", 18f, ringY[i] + 7f, 18f, if (on) pal.text else pal.unit)
+        }
+        for (i in 0 until nRear) {
+            val on = i == ri
+            val half = cogs[i] * k / 2f
+            p.line(cogCx - half, cogY[i], cogCx + half, cogY[i], if (on) hl else pal.unit, if (on) 4f else 2.5f, if (on) 1f else 0.6f)
+        }
+        ri?.let { p.num("${cogs[it]}", R, cogY[it] + 7f, 18f, pal.text, A.R) }
+    }
+
+    /** Dientes por posición (1..n): los conocidos y el resto interpolado; sin ninguno, de [first] a [last]. */
+    private fun estimate(n: Int, known: Map<Int, Int>, first: Int, last: Int): List<Int> {
+        if (n == 1) return listOf(known[1] ?: first)
+        val k = known.filterKeys { it in 1..n }.toSortedMap()
+        return (1..n).map { pos ->
+            k[pos] ?: run {
+                val below = k.headMap(pos).let { if (it.isEmpty()) null else it.lastKey() }
+                val above = k.tailMap(pos).let { if (it.isEmpty()) null else it.firstKey() }
+                when {
+                    below != null && above != null ->
+                        (k[below]!! + (k[above]!! - k[below]!!) * (pos - below).toFloat() / (above - below)).roundToInt()
+                    k.size >= 2 -> {
+                        // Fuera de lo conocido: se sigue la pendiente de los dos más cercanos
+                        val keys = k.keys.toList()
+                        val (a, b) = if (below != null) keys[keys.size - 2] to keys.last() else keys[0] to keys[1]
+                        val slope = (k[b]!! - k[a]!!).toFloat() / (b - a)
+                        (k[a]!! + slope * (pos - a)).roundToInt().coerceIn(9, 52)
+                    }
+                    else -> (first + (last - first) * (pos - 1).toFloat() / (n - 1)).roundToInt()
+                }
             }
-        }
-        if (rearTeeth.isEmpty() && frontT == null) {
-            p.txt("Los dientes salen al ir cambiando", x, top + h + 20f, 15f, pal.unit)
         }
     }
 

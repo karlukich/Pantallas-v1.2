@@ -165,6 +165,50 @@ class Painter(context: Context) {
         fill.alpha = 255
     }
 
+    /** Línea de grosor [width] con puntas redondeadas. */
+    fun line(x0: Float, y0: Float, x1: Float, y1: Float, color: Int, width: Float, alpha: Float = 1f) {
+        stroke.color = color
+        stroke.alpha = (alpha * 255).toInt()
+        stroke.strokeWidth = width
+        stroke.strokeCap = Paint.Cap.ROUND
+        c.drawLine(x0, y0, x1, y1, stroke)
+        stroke.alpha = 255
+    }
+
+    /** Arco de circunferencia (ángulos en grados, 0 = derecha, sentido horario), con puntas redondeadas. */
+    fun arc(cx: Float, cy: Float, r: Float, startDeg: Float, sweepDeg: Float, color: Int, width: Float) {
+        stroke.color = color
+        stroke.alpha = 255
+        stroke.strokeWidth = width
+        stroke.strokeCap = Paint.Cap.ROUND
+        c.drawArc(cx - r, cy - r, cx + r, cy + r, startDeg, sweepDeg, false, stroke)
+    }
+
+    /** Icono de pila: contorno, borne a la derecha y relleno según [fraction] (0–1). */
+    fun batteryIcon(l: Float, t: Float, w: Float, h: Float, fraction: Double, color: Int, track: Int) {
+        val sw = 2.5f
+        rect(l, t, l + w, t + sw, color); rect(l, t + h - sw, l + w, t + h, color)
+        rect(l, t, l + sw, t + h, color); rect(l + w - sw, t, l + w, t + h, color)
+        rect(l + w, t + h * 0.3f, l + w + 4f, t + h * 0.7f, color)
+        val il = l + sw + 2f; val ir = l + w - sw - 2f
+        rect(il, t + sw + 2f, ir, t + h - sw - 2f, track)
+        rect(il, t + sw + 2f, il + (ir - il) * fraction.coerceIn(0.0, 1.0).toFloat(), t + h - sw - 2f, color)
+    }
+
+    /**
+     * Icono de señal tipo wifi: punto abajo y 3 arcos encima; se pintan [lit] de 0 a 3 arcos del color y el
+     * resto en [track]. [cx], [by]: centro abajo; [size]: alto total.
+     */
+    fun signalIcon(cx: Float, by: Float, size: Float, lit: Int, color: Int, track: Int) {
+        val w = size * 0.16f
+        fill.color = color; fill.alpha = 255
+        c.drawCircle(cx, by - w * 0.6f, w * 0.75f, fill)
+        for (i in 1..3) {
+            val r = size * (0.12f + 0.29f * i)
+            arc(cx, by, r, 225f, 90f, if (i <= lit) color else track, w)
+        }
+    }
+
     /** Barra de progreso dentro de la zona: fondo + relleno del color de la zona. */
     fun bar(l: Float, t: Float, r: Float, b: Float, fraction: Double?, track: Int, color: Int) {
         rect(l, t, r, b, track)
