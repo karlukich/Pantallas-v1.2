@@ -177,7 +177,10 @@ object CarreteraLayout : Layout {
         // Primero cambio, potenciómetro y radar (siempre que el Karoo dé su batería); luego el resto hasta 5
         val all = Devices.current().filter { it.label !in setOf("HORQUILLA", "AMORTIGUADOR", "TIJA") }
         val key = setOf("CAMBIO", "POTENCIÓMETRO", "RADAR")
-        val list = (all.filter { it.label in key } + all.filter { it.label !in key }).take(5)
+        // El Di2 llega por Ki2 como sensor «Di2 …»: va el primero
+        val di2 = all.filter { "di2" in it.device.lowercase() }
+        val rest = all - di2.toSet()
+        val list = (di2 + rest.filter { it.label in key } + rest.filter { it.label !in key }).take(5)
         if (list.none { it.label == "RADAR" }) p.txt("RADAR SIN DATO", R, top + 26f, 16f, pal.unit, A.R)
         if (list.isEmpty()) {
             p.txt("Sin datos de batería de los sensores", L, top + 80f, 18f, pal.unit)
@@ -185,10 +188,15 @@ object CarreteraLayout : Layout {
         }
         val gap = 14f
         val colW = (R - L - gap * (list.size - 1)) / list.size
-        list.forEachIndexed { i, b -> battery(p, pal, b, L + i * (colW + gap), colW, top + 38f) }
+        // Si hay dos del mismo tipo (p. ej. el cambio de la MTB y el Di2), se pone el nombre del sensor
+        val repeated = list.groupingBy { it.label }.eachCount().filterValues { it > 1 }.keys
+        list.forEachIndexed { i, b ->
+            val name = if (b.label in repeated) b.device.substringBefore(" · ").uppercase() else null
+            battery(p, pal, b, L + i * (colW + gap), colW, top + 38f, name)
+        }
     }
 
-    private fun battery(p: Painter, pal: Palette, b: DeviceBattery, x: Float, w: Float, top: Float) {
+    private fun battery(p: Painter, pal: Palette, b: DeviceBattery, x: Float, w: Float, top: Float, deviceName: String?) {
         val color = when (b.level) {
             5, 4 -> pal.zone(1)
             3 -> pal.zone(2)
@@ -196,7 +204,7 @@ object CarreteraLayout : Layout {
             1 -> pal.zone(4)
             else -> pal.unit
         }
-        val name = when (b.label) {
+        val name = deviceName ?: when (b.label) {
             "POTENCIÓMETRO" -> "POTENCIA"
             "DESVIADOR" -> "DESV."
             else -> b.label
