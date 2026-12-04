@@ -174,9 +174,11 @@ object CarreteraLayout : Layout {
     private fun batteries(p: Painter, pal: Palette, top: Float) {
         p.rect(L, top, R, top + 2f, pal.track)
         p.txt("BATERÍAS", L, top + 26f, 20f, pal.label)
-        val list = Devices.current()
-            .filter { it.label !in setOf("HORQUILLA", "AMORTIGUADOR", "TIJA") }
-            .take(5)
+        // Primero cambio, potenciómetro y radar (siempre que el Karoo dé su batería); luego el resto hasta 5
+        val all = Devices.current().filter { it.label !in setOf("HORQUILLA", "AMORTIGUADOR", "TIJA") }
+        val key = setOf("CAMBIO", "POTENCIÓMETRO", "RADAR")
+        val list = (all.filter { it.label in key } + all.filter { it.label !in key }).take(5)
+        if (list.none { it.label == "RADAR" }) p.txt("RADAR SIN DATO", R, top + 26f, 16f, pal.unit, A.R)
         if (list.isEmpty()) {
             p.txt("Sin datos de batería de los sensores", L, top + 80f, 18f, pal.unit)
             return

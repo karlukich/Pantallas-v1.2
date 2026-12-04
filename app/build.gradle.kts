@@ -12,8 +12,8 @@ android {
         applicationId = "com.carlos.karoopantallas"
         minSdk = 23
         targetSdk = 34
-        versionCode = 20
-        versionName = "1.19"
+        versionCode = 21
+        versionName = "1.20"
     }
 
     // Clave fija incluida en el proyecto: así cada compilación se puede instalar encima de la anterior.

@@ -137,7 +137,7 @@ object Devices {
             listOf("front derailleur", "desviador").any { it in n } || n.split(" ", "_", "-").any { it == "fd" } -> "DESVIADOR" to 5
             listOf("derailleur", "transmission", "eagle", "shift", "cambio", "di2", "shimano", "ultegra", "dura-ace", "dura ace", "grx", "105").any { it in n } ||
                 n.split(" ", "_", "-").any { it == "rd" } -> "CAMBIO" to 3
-            listOf("radar", "varia", "rtl").any { it in n } -> "RADAR" to 6
+            listOf("radar", "varia", "rtl", "rct", "gardia", "magene", "l508", "rearvue", "hammerhead radar").any { it in n } -> "RADAR" to 6
             listOf("light", "luz", "flare", "ion ").any { it in n } -> "LUZ" to 7
             listOf("hrm", "heart", "pulso", "polar", "h10", "tickr").any { it in n } -> "PULSO" to 8
             else -> name.uppercase().take(18) to 9

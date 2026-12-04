@@ -64,7 +64,7 @@ import timber.log.Timber
  * usaban las pantallas B sigan funcionando sin volver a configurarlas.
  * El id "pantallas" y los typeId deben coincidir con res/xml/extension_info.xml.
  */
-class PantallasExtension : KarooExtension("pantallas", "1.19") {
+class PantallasExtension : KarooExtension("pantallas", "1.20") {
 
     private val karooSystem by lazy { KarooSystemService(applicationContext) }
 
