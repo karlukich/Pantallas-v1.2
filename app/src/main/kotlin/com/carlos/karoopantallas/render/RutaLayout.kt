@@ -113,8 +113,8 @@ object RutaLayout : Layout {
 
     /** 470–620: tres columnas: distancia con 2 decimales (a mitad de tamaño), desnivel acumulado y viento relativo a tu marcha. */
     private fun distanceAndWind(p: Painter, s: Snapshot, pal: Palette) {
-        val lw = p.txt("DISTANCIA ", 18f, 498.6f, 22f, pal.label)
-        p.txt(s.distUnit, 18f + lw, 498.6f, 22f, pal.unit)
+        val lw = p.txt("DIST. ", 18f, 498.6f, 22f, pal.label)
+        p.txt(s.distUnit.uppercase(), 18f + lw, 498.6f, 22f, pal.unit)
         p.numDec(Fmt.dec2(s.dist(s.v(Type.DISTANCE))), 18f, 590f, 76f, pal.text, maxW = 140f)
 
         p.txt("DESNIVEL +", MID_COL, 498.6f, 22f, pal.label, A.C)
