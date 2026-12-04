@@ -49,11 +49,11 @@ object RutaLayout : Layout {
      * del radar en 5 niveles, no en %: se pasa a 100 / 80 / 60 / 40 / 20 %. Lo que no haya no se pinta.
      */
     private fun staminaAndRadar(p: Painter, s: Snapshot, pal: Palette) {
-        val iconL = 316f
+        val iconL = 340f
         s.stamina.current?.let { cur ->
             val color = StaminaLayout.level(cur, pal)
-            p.batteryIcon(iconL, 9f, 40f, 22f, cur / 100.0, color, pal.track)
-            pct(p, cur.roundToInt(), color, 31f)
+            p.batteryIcon(iconL, 12f, 26f, 14f, cur / 100.0, color, pal.track)
+            pct(p, cur.roundToInt(), color, 27f)
         }
         val radar = com.carlos.karoopantallas.data.Devices.current().firstOrNull { it.label == "RADAR" }
         if (radar != null && radar.level > 0) {
@@ -64,15 +64,15 @@ object RutaLayout : Layout {
                 else -> pal.zone(4)
             }
             val lit = when (radar.level) { 5, 4 -> 3; 3 -> 2; 2 -> 1; else -> 0 }
-            p.signalIcon(iconL + 20f, 64f, 28f, lit, color, pal.track)
-            pct(p, radar.level * 20, color, 63f)
+            p.signalIcon(iconL + 13f, 56f, 19f, lit, color, pal.track)
+            pct(p, radar.level * 20, color, 55f)
         }
     }
 
     /** Cifra con % alineada a la derecha en la línea [base]. */
     private fun pct(p: Painter, v: Int, color: Int, base: Float) {
-        val pw = p.txt("%", R, base, 16f, color, A.R)
-        p.num("$v", R - pw - 3f, base, 30f, color, A.R)
+        val pw = p.txt("%", R, base, 14f, color, A.R)
+        p.num("$v", R - pw - 2f, base, 24f, color, A.R)
     }
 
     /** 165–320: franja y barra de zona, cifra en color de zona con Zx / W; NORM a la derecha. */

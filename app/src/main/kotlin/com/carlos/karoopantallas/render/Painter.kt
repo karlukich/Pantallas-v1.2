@@ -186,13 +186,14 @@ class Painter(context: Context) {
 
     /** Icono de pila: contorno, borne a la derecha y relleno según [fraction] (0–1). */
     fun batteryIcon(l: Float, t: Float, w: Float, h: Float, fraction: Double, color: Int, track: Int) {
-        val sw = 2.5f
+        val sw = if (h < 18f) 2f else 2.5f
         rect(l, t, l + w, t + sw, color); rect(l, t + h - sw, l + w, t + h, color)
         rect(l, t, l + sw, t + h, color); rect(l + w - sw, t, l + w, t + h, color)
-        rect(l + w, t + h * 0.3f, l + w + 4f, t + h * 0.7f, color)
-        val il = l + sw + 2f; val ir = l + w - sw - 2f
-        rect(il, t + sw + 2f, ir, t + h - sw - 2f, track)
-        rect(il, t + sw + 2f, il + (ir - il) * fraction.coerceIn(0.0, 1.0).toFloat(), t + h - sw - 2f, color)
+        rect(l + w, t + h * 0.3f, l + w + 3f, t + h * 0.7f, color)
+        val gap = if (h < 18f) 1.5f else 2f
+        val il = l + sw + gap; val ir = l + w - sw - gap
+        rect(il, t + sw + gap, ir, t + h - sw - gap, track)
+        rect(il, t + sw + gap, il + (ir - il) * fraction.coerceIn(0.0, 1.0).toFloat(), t + h - sw - gap, color)
     }
 
     /**
