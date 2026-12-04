@@ -74,14 +74,15 @@ object CarreteraLayout : Layout {
         // Cadencia, velocidad y velocidad a 90 rpm en esta marcha
         val cad = s.v(Type.CADENCE)
         val at90 = dev?.let { s.speed(it * 90 / 60.0) }
-        Common.row3(p, pal, 268f, 318f, 50f, listOf(
+        Common.row3(p, pal, 258f, 304f, 46f, listOf(
             Triple("CADENCIA", Fmt.int(cad), cad?.let { if (it < 70 && (s.v(Type.SPEED) ?: 0.0) > 3) pal.zone(3) else null }),
             Triple("VEL. ${s.speedUnit}", Fmt.dec1(s.speed(s.v(Type.SPEED))), null),
             Triple("A 90 RPM", Fmt.dec1(at90), pal.lime),
         ))
 
-        usage(p, pal, g.rearSeconds, g.frontSeconds, g.rearTeeth, g.frontTeeth, rear, 346f)
-        batteries(p, pal, 480f)
+        usage(p, pal, g.rearSeconds, g.frontSeconds, g.rearTeeth, g.frontTeeth, rear, 322f)
+        // Las baterías acaban hacia 530: por debajo, en las esquinas, el Karoo pinta sus botones
+        batteries(p, pal, 440f)
     }
 
     /**
@@ -149,7 +150,7 @@ object CarreteraLayout : Layout {
             p.txt(txt, R, top + 18f, 16f, pal.unit, A.R)
         }
         val barsTop = top + 30f
-        val barsBottom = top + 100f
+        val barsBottom = top + 88f
         val total = rearSec.sum()
         if (total <= 0) {
             p.rect(L, barsBottom - 2f, R, barsBottom, pal.track)
@@ -170,33 +171,51 @@ object CarreteraLayout : Layout {
         }
     }
 
-    /** Baterías de lo que se lleva en carretera, en columnas con 5 tramos cada una. */
+    /** Piezas que solo lleva la MTB: en carretera no se enseñan. */
+    private val MTB_ONLY = setOf("HORQUILLA", "AMORTIGUADOR", "TIJA")
+    private val MTB_WORDS = listOf("axs", "flight attendant", "reverb", "eagle", "rockshox", "transmission")
+
+    /**
+     * Baterías de lo que llevas en carretera, en columnas con 5 tramos cada una. Fuera lo de la MTB (piezas AXS,
+     * suspensión, tija) y lo que lleva más de 2 h sin dar batería respecto al sensor más reciente (es de la otra bici).
+     */
     private fun batteries(p: Painter, pal: Palette, top: Float) {
         p.rect(L, top, R, top + 2f, pal.track)
         p.txt("BATERÍAS", L, top + 26f, 20f, pal.label)
-        // Primero cambio, potenciómetro y radar (siempre que el Karoo dé su batería); luego el resto hasta 5
-        val all = Devices.current().filter { it.label !in setOf("HORQUILLA", "AMORTIGUADOR", "TIJA") }
+        val road = Devices.current().filter { b ->
+            b.label !in MTB_ONLY && MTB_WORDS.none { it in b.device.lowercase() }
+        }
+        val newest = road.mapNotNull { it.updatedMs }.maxOrNull()
+        val recent = road.filter { b -> newest == null || b.updatedMs == null || newest - b.updatedMs < 2 * 3600_000L }
+        val di2 = recent.filter { "di2" in it.device.lowercase() }
+        val rest = recent - di2.toSet()
         val key = setOf("CAMBIO", "POTENCIÓMETRO", "RADAR")
-        // El Di2 llega por Ki2 como sensor «Di2 …»: va el primero
-        val di2 = all.filter { "di2" in it.device.lowercase() }
-        val rest = all - di2.toSet()
         val list = (di2 + rest.filter { it.label in key } + rest.filter { it.label !in key }).take(5)
         if (list.none { it.label == "RADAR" }) p.txt("RADAR SIN DATO", R, top + 26f, 16f, pal.unit, A.R)
         if (list.isEmpty()) {
-            p.txt("Sin datos de batería de los sensores", L, top + 80f, 18f, pal.unit)
+            p.txt("Sin datos de batería de los sensores", L, top + 66f, 18f, pal.unit)
             return
         }
-        val gap = 14f
-        val colW = (R - L - gap * (list.size - 1)) / list.size
-        // Si hay dos del mismo tipo (p. ej. el cambio de la MTB y el Di2), se pone el nombre del sensor
-        val repeated = list.groupingBy { it.label }.eachCount().filterValues { it > 1 }.keys
-        list.forEachIndexed { i, b ->
-            val name = if (b.label in repeated) b.device.substringBefore(" · ").uppercase() else null
-            battery(p, pal, b, L + i * (colW + gap), colW, top + 38f, name)
+        // Nombres cortos y legibles; si se repite un tipo, se numera (CAMBIO 2)
+        val seen = HashMap<String, Int>()
+        val names = list.map { b ->
+            val base = when {
+                "di2" in b.device.lowercase() -> "DI2"
+                b.label == "POTENCIÓMETRO" -> "POTENCIA"
+                b.label == "DESVIADOR" -> "DESV."
+                b.order >= 9 -> b.label.take(8)
+                else -> b.label
+            }
+            val n = (seen[base] ?: 0) + 1
+            seen[base] = n
+            if (n > 1) "$base $n" else base
         }
+        val gap = 12f
+        val colW = (R - L - gap * (list.size - 1)) / list.size
+        list.forEachIndexed { i, b -> battery(p, pal, b, L + i * (colW + gap), colW, top + 38f, names[i]) }
     }
 
-    private fun battery(p: Painter, pal: Palette, b: DeviceBattery, x: Float, w: Float, top: Float, deviceName: String?) {
+    private fun battery(p: Painter, pal: Palette, b: DeviceBattery, x: Float, w: Float, top: Float, name: String) {
         val color = when (b.level) {
             5, 4 -> pal.zone(1)
             3 -> pal.zone(2)
@@ -204,27 +223,15 @@ object CarreteraLayout : Layout {
             1 -> pal.zone(4)
             else -> pal.unit
         }
-        val name = deviceName ?: when (b.label) {
-            "POTENCIÓMETRO" -> "POTENCIA"
-            "DESVIADOR" -> "DESV."
-            else -> b.label
-        }
-        val size = min(16f, 16f * w / max(w, p.wTxt(name, 16f)))
-        p.txt(name, x, top + 16f, size, if (b.low) color else pal.label)
+        // Letra fija de 17: si no cabe, se corta
+        var label = name
+        while (label.length > 3 && p.wTxt(label, 17f) > w) label = label.dropLast(1)
+        p.txt(label, x, top + 17f, 17f, if (b.low) color else pal.label)
         val segGap = 3f
         val segW = (w - 4 * segGap) / 5f
         for (k in 0 until 5) {
             val sx = x + k * (segW + segGap)
-            p.rect(sx, top + 26f, sx + segW, top + 62f, if (k < b.level) color else pal.track)
+            p.rect(sx, top + 26f, sx + segW, top + 54f, if (k < b.level) color else pal.track)
         }
-        val st = when (b.level) {
-            5 -> "NUEVA"
-            4 -> "BIEN"
-            3 -> "MEDIA"
-            2 -> "BAJA"
-            1 -> "CRÍTICA"
-            else -> Fmt.NONE
-        }
-        p.txt(st, x, top + 86f, 15f, if (b.low) color else pal.unit)
     }
 }
