@@ -27,6 +27,8 @@
     <string name="mtb_desc">Horquilla y amortiguador (open, pedal, lock), modo, bias, LSC, zona de esfuerzo, cambios y batería de Flight Attendant; potencia, pulso, velocidad, pendiente, distancia, desnivel y presión de ruedas o piñón.</string>
     <string name="baterias_name">12 · Baterías</string>
     <string name="baterias_desc">Batería del Karoo y de cada sensor emparejado (horquilla, amortiguador, tija, cambio, potenciómetro…) en 5 niveles, con aviso de lo que hay que cargar.</string>
+    <string name="pedaleo_name">15 · Pedaleo</string>
+    <string name="pedaleo_desc">Potencia, cadencia y par; balance izquierda/derecha, efectividad del par y suavidad de cada pierna frente a tu referencia, y avisos cuando cambian (fatiga técnica, cadencia, desequilibrio). Para potenciómetro de doble lado.</string>
     <string name="carretera_name">14 · Carretera Di2</string>
     <string name="carretera_desc">Marcha puesta con desarrollo en metros y relación, platos y cassette, aviso de cruce de cadena, cadencia, velocidad y velocidad a 90 rpm, tiempo en cada piñón y baterías de cambio, potenciómetro, radar, luz y pulso.</string>
     <string name="bajadas_name">13 · Bajadas</string>

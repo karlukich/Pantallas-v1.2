@@ -91,6 +91,12 @@
         description="@string/carretera_desc"
         graphical="true"
         icon="@drawable/ic_marcha" />
+    <DataType
+        typeId="pedaleo-oscura"
+        displayName="@string/pedaleo_name"
+        description="@string/pedaleo_desc"
+        graphical="true"
+        icon="@drawable/ic_potencia" />
     <!-- Campos pequeños para la página del mapa -->
     <DataType
         typeId="viento"

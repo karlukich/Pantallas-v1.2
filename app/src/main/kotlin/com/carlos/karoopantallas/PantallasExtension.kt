@@ -11,6 +11,7 @@ import com.carlos.karoopantallas.data.Stamina
 import com.carlos.karoopantallas.data.Devices
 import com.carlos.karoopantallas.data.Altitude
 import com.carlos.karoopantallas.data.ClimbPower
+import com.carlos.karoopantallas.data.Pedaling
 import com.carlos.karoopantallas.data.Gears
 import com.carlos.karoopantallas.data.Suspension
 import com.carlos.karoopantallas.data.Descents
@@ -23,6 +24,7 @@ import com.carlos.karoopantallas.render.MtbLayout
 import com.carlos.karoopantallas.render.BateriasLayout
 import com.carlos.karoopantallas.render.BajadasLayout
 import com.carlos.karoopantallas.render.CarreteraLayout
+import com.carlos.karoopantallas.render.PedaleoLayout
 import com.carlos.karoopantallas.render.TiempoLayout
 import com.carlos.karoopantallas.render.RutaPrevistaLayout
 import com.carlos.karoopantallas.render.VelocidadDistanciaCompactLayout
@@ -66,7 +68,7 @@ import timber.log.Timber
  * usaban las pantallas B sigan funcionando sin volver a configurarlas.
  * El id "pantallas" y los typeId deben coincidir con res/xml/extension_info.xml.
  */
-class PantallasExtension : KarooExtension("pantallas", "1.28") {
+class PantallasExtension : KarooExtension("pantallas", "1.29") {
 
     private val karooSystem by lazy { KarooSystemService(applicationContext) }
 
@@ -86,6 +88,7 @@ class PantallasExtension : KarooExtension("pantallas", "1.28") {
             "baterias" to BateriasLayout,
             "bajadas" to BajadasLayout,
             "carretera" to CarreteraLayout,
+            "pedaleo" to PedaleoLayout,
         ).map { (key, layout) -> PageScreen(karooSystem, extension, "$key-oscura", layout) } + listOf(
             // Campos pequeños para la página del mapa
             PageScreen(karooSystem, extension, "viento", VientoCompactLayout),
@@ -159,6 +162,7 @@ class PantallasExtension : KarooExtension("pantallas", "1.28") {
                 Gears.start(karooSystem)
                 Altitude.start(karooSystem)
                 ClimbPower.start(karooSystem)
+                Pedaling.start(karooSystem)
                 watchBatteriesAtStart()
             }
         }
@@ -277,6 +281,7 @@ class PantallasExtension : KarooExtension("pantallas", "1.28") {
         Gears.stop()
         Altitude.stop()
         ClimbPower.stop()
+        Pedaling.stop()
         karooSystem.disconnect()
         super.onDestroy()
     }
