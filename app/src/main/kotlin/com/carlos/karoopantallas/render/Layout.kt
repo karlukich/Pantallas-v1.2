@@ -31,6 +31,23 @@ internal object Common {
     const val COL_W = 125f
 
     /** Fila de tres datos (rótulo arriba, cifra debajo), alineados izquierda / centro / derecha. */
+    /**
+     * Línea de la stamina arriba del todo, a todo lo ancho: 5 cuadrados, uno por cada 20 %, del color del nivel
+     * (como en la pantalla 9); el resto en gris. Sin cifra: se lee con el rabillo del ojo.
+     * Se usa en las pantallas 1 y 5.
+     */
+    fun staminaLine(p: Painter, s: Snapshot, pal: Palette) {
+        val cur = s.stamina.current ?: return
+        val level = kotlin.math.ceil(cur / 20.0).toInt().coerceIn(0, 5)
+        val color = StaminaLayout.level(cur, pal)
+        val gap = 8f
+        val segW = (R - 18f - 4 * gap) / 5f
+        for (k in 0 until 5) {
+            val x = 18f + k * (segW + gap)
+            p.rect(x, 6f, x + segW, 24f, if (k < level) color else pal.track)
+        }
+    }
+
     fun row3(
         p: Painter, pal: Palette, labelBase: Float, valueBase: Float, size: Float,
         cells: List<Triple<String, String, Int?>>,

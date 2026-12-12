@@ -9,6 +9,8 @@ import com.carlos.karoopantallas.data.RouteForecast
 import com.carlos.karoopantallas.data.Settings
 import com.carlos.karoopantallas.data.Stamina
 import com.carlos.karoopantallas.data.Devices
+import com.carlos.karoopantallas.data.Altitude
+import com.carlos.karoopantallas.data.ClimbPower
 import com.carlos.karoopantallas.data.Gears
 import com.carlos.karoopantallas.data.Suspension
 import com.carlos.karoopantallas.data.Descents
@@ -64,7 +66,7 @@ import timber.log.Timber
  * usaban las pantallas B sigan funcionando sin volver a configurarlas.
  * El id "pantallas" y los typeId deben coincidir con res/xml/extension_info.xml.
  */
-class PantallasExtension : KarooExtension("pantallas", "1.27") {
+class PantallasExtension : KarooExtension("pantallas", "1.28") {
 
     private val karooSystem by lazy { KarooSystemService(applicationContext) }
 
@@ -155,6 +157,8 @@ class PantallasExtension : KarooExtension("pantallas", "1.27") {
                 Suspension.start(karooSystem)
                 Descents.start(karooSystem, applicationContext)
                 Gears.start(karooSystem)
+                Altitude.start(karooSystem)
+                ClimbPower.start(karooSystem)
                 watchBatteriesAtStart()
             }
         }
@@ -271,6 +275,8 @@ class PantallasExtension : KarooExtension("pantallas", "1.27") {
         Suspension.stop()
         Descents.stop()
         Gears.stop()
+        Altitude.stop()
+        ClimbPower.stop()
         karooSystem.disconnect()
         super.onDestroy()
     }

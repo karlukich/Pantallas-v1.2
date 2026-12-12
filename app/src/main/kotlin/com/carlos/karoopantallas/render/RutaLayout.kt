@@ -41,24 +41,7 @@ object RutaLayout : Layout {
         val pivot = 150.2f + 0.05f * size
         val top = pivot - (pivot - (150.2f - Painter.CAP * size)) * 1.23f
         p.txt(unit, 18f + w + 8f, top + Painter.CAP * 24f, 24f, pal.unit)
-        stamina(p, s, pal)
-    }
-
-    /**
-     * Línea de la stamina arriba del todo, a todo lo ancho: 5 cuadrados, uno por cada 20 %, del color del nivel
-     * (como en la pantalla 9); el resto en gris. Sin cifra: se lee con el rabillo del ojo.
-     * La batería del radar está en la pantalla 12 · Baterías.
-     */
-    private fun stamina(p: Painter, s: Snapshot, pal: Palette) {
-        val cur = s.stamina.current ?: return
-        val level = kotlin.math.ceil(cur / 20.0).toInt().coerceIn(0, 5)
-        val color = StaminaLayout.level(cur, pal)
-        val gap = 8f
-        val segW = (R - 18f - 4 * gap) / 5f
-        for (k in 0 until 5) {
-            val x = 18f + k * (segW + gap)
-            p.rect(x, 6f, x + segW, 24f, if (k < level) color else pal.track)
-        }
+        Common.staminaLine(p, s, pal)
     }
 
     /** 165–320: franja y barra de zona, cifra en color de zona con Zx / W; NORM a la derecha. */

@@ -12,7 +12,7 @@
     <string name="pulso_name">4 · Pulso a fondo</string>
     <string name="pulso_desc">Pulso con zona, % de FC máxima, media, máxima, vuelta, tiempo en zona, Z4+, deriva y tiempo en cada zona.</string>
     <string name="subida_name">5 · Subida (Climber)</string>
-    <string name="subida_desc">Perfil del puerto actual de la ruta, pendiente, VAM, distancia y desnivel que quedan, tiempo a cima, potencia, W/kg y pulso.</string>
+    <string name="subida_desc">Potencia y pendiente en grande; velocidad, pulso y W medios del puerto; media, km y metros que quedan; perfil real del puerto con el % de cada tramo, % hecho y tiempo a cima. Sin puerto, los últimos 2 km.</string>
     <string name="entreno_name">6 · Entreno</string>
     <string name="entreno_desc">Entreno estructurado en curso: potencia frente al objetivo del paso con barra de rango, cuenta atrás del paso, cadencia frente a su objetivo, paso n de N, tiempo que queda y viento.</string>
     <string name="tiempo_name">7 · Tiempo</string>
