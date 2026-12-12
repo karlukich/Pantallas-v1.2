@@ -34,45 +34,31 @@ object RutaLayout : Layout {
         val v = Fmt.dec1(s.speed(s.v(Type.SPEED)))
         val unit = s.speedUnit
         val maxW = R - avgW - 14f - 18f - 8f - p.wTxt(unit, 24f)
-        val size = p.fitNum(v, 138f, maxW)
+        // 130 y no 138: deja sitio arriba a la línea de la stamina
+        val size = p.fitNum(v, 130f, maxW)
         val w = p.num(v, 18f, 150.2f, size, pal.text, sy = 1.23f)
         // km/h con su parte de arriba alineada con la de la cifra
         val pivot = 150.2f + 0.05f * size
         val top = pivot - (pivot - (150.2f - Painter.CAP * size)) * 1.23f
         p.txt(unit, 18f + w + 8f, top + Painter.CAP * 24f, 24f, pal.unit)
-        staminaAndRadar(p, s, pal)
+        stamina(p, s, pal)
     }
 
     /**
-     * Arriba a la derecha, una encima de otra: pila con la stamina (color según el nivel, como en la pantalla 9) y
-     * señal tipo wifi con la batería del radar (color según su estado), cada una con su %. El Karoo da la batería
-     * del radar en 5 niveles, no en %: se pasa a 100 / 80 / 60 / 40 / 20 %. Lo que no haya no se pinta.
+     * Línea de la stamina arriba del todo, a todo lo ancho: 5 cuadrados, uno por cada 20 %, del color del nivel
+     * (como en la pantalla 9); el resto en gris. Sin cifra: se lee con el rabillo del ojo.
+     * La batería del radar está en la pantalla 12 · Baterías.
      */
-    private fun staminaAndRadar(p: Painter, s: Snapshot, pal: Palette) {
-        val iconL = 340f
-        s.stamina.current?.let { cur ->
-            val color = StaminaLayout.level(cur, pal)
-            p.batteryIcon(iconL, 12f, 26f, 14f, cur / 100.0, color, pal.track)
-            pct(p, cur.roundToInt(), color, 27f)
+    private fun stamina(p: Painter, s: Snapshot, pal: Palette) {
+        val cur = s.stamina.current ?: return
+        val level = kotlin.math.ceil(cur / 20.0).toInt().coerceIn(0, 5)
+        val color = StaminaLayout.level(cur, pal)
+        val gap = 8f
+        val segW = (R - 18f - 4 * gap) / 5f
+        for (k in 0 until 5) {
+            val x = 18f + k * (segW + gap)
+            p.rect(x, 6f, x + segW, 24f, if (k < level) color else pal.track)
         }
-        val radar = com.carlos.karoopantallas.data.Devices.current().firstOrNull { it.label == "RADAR" }
-        if (radar != null && radar.level > 0) {
-            val color = when (radar.level) {
-                5, 4 -> pal.zone(1)
-                3 -> pal.zone(2)
-                2 -> pal.zone(3)
-                else -> pal.zone(4)
-            }
-            val lit = when (radar.level) { 5, 4 -> 3; 3 -> 2; 2 -> 1; else -> 0 }
-            p.signalIcon(iconL + 13f, 56f, 19f, lit, color, pal.track)
-            pct(p, radar.level * 20, color, 55f)
-        }
-    }
-
-    /** Cifra con % alineada a la derecha en la línea [base]. */
-    private fun pct(p: Painter, v: Int, color: Int, base: Float) {
-        val pw = p.txt("%", R, base, 14f, color, A.R)
-        p.num("$v", R - pw - 2f, base, 24f, color, A.R)
     }
 
     /** 165–320: franja y barra de zona, cifra en color de zona con Zx / W; NORM a la derecha. */
